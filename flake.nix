@@ -18,35 +18,25 @@
     };
   };
 
-  outputs = inputs @ {
-    self,
-    flake-parts,
-    ...
-  }:
+  outputs = inputs @ {flake-parts, ...}:
     flake-parts.lib.mkFlake {inherit inputs;} {
       imports = [
         inputs.treefmt.flakeModule
         inputs.git-hooks.flakeModule
         inputs.docyard.flakeModules.default
+        inputs.tue-p8n.flakeModules.cuda
       ];
       systems = [
         "x86_64-linux"
       ];
       perSystem = {
         config,
-        system,
         pkgs,
+        p8n,
         ...
-      }: {
-        _module.args.pkgs = import self.inputs.nixpkgs {
-          inherit system;
-          config = {
-            cudaForwardCompat = true;
-            cudaSupport = true;
-            allowUnfree = true;
-          };
-        };
-
+      }: let
+        pyproject = p8n.uv.readProject ./.;
+      in {
         # Formatter.
         treefmt = {
           programs = {
@@ -159,13 +149,14 @@
         };
 
         # Packages.
-        # TODO
+        packages.default = pyproject.mkVenv {
+          accelerator = "cuda13_0";
+        };
 
         # Shells for `nix develop.`
         # Provides a CUDA environment.
-        devShells = {
-          uv-cuda13_0 = inputs.tue-p8n.devShells.${system}.uv-cuda13_0;
-          default = self.devShells.${system}.uv-cuda13_0;
+        devShells.default = pyproject.mkShell {
+          accelerator = "cuda13_0";
         };
       };
       flake = {};
