@@ -39,7 +39,7 @@ dependencies = [
   "scipy>=1.10.0",
   "numpy>=2.0.0",
   "tensordict>=0.11.0",
-  "torchmatch>=1.0.1",
+  "torchmatch>=1.0.4",
 ]
 
 [project.optional-dependencies]
@@ -181,6 +181,9 @@ default-groups = ["dev", "notebooks", "examples"]
 # torchmatch uses torch at build time; disable isolation so it sees
 # the venv's pinned torch rather than pulling a fresh copy from PyPI.
 no-build-isolation-package = ["torchmatch"]
+
+[tool.uv.sources]
+torchmatch = { git = "https://github.com/tue-p8n/torchmatch.git", tag = "v1.0.4" }
 
 
 [tool.uv.build-backend]
