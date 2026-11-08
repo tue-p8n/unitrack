@@ -68,6 +68,8 @@ Changelog = "https://github.com/tue-p8n/unitrack/blob/main/CHANGELOG.md"
 dev = [
   "hypothesis>=6.140.2",
   "nbstripout>=0.9.0",
+  # torchmatch JIT-compiles its CPU extension on first import and needs ninja.
+  "ninja>=1.11.1",
   "prek",
   "pytest>=8.4.2",
   "pytest-benchmark>=5.1.0",
