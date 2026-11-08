@@ -68,7 +68,8 @@ Changelog = "https://github.com/tue-p8n/unitrack/blob/main/CHANGELOG.md"
 dev = [
   "hypothesis>=6.140.2",
   "nbstripout>=0.9.0",
-  # torchmatch JIT-compiles its CPU extension on first import and needs ninja.
+  # torchmatch falls back to JIT-compiling its extensions (e.g. CUDA, when no
+  # prebuilt binary loads) and needs ninja for that.
   "ninja>=1.11.1",
   "prek",
   "pytest>=8.4.2",
@@ -180,13 +181,6 @@ docstring-code-line-length = "dynamic"
 # additionally needs `transformers` and `pillow`; install those on demand
 # (see examples/hpo_sweep/README.md) to avoid pulling heavy weights by default.
 default-groups = ["dev", "notebooks", "examples"]
-# torchmatch uses torch at build time; disable isolation so it sees
-# the venv's pinned torch rather than pulling a fresh copy from PyPI.
-no-build-isolation-package = ["torchmatch"]
-
-[tool.uv.sources]
-torchmatch = { git = "https://github.com/tue-p8n/torchmatch.git", tag = "v1.0.4" }
-
 
 [tool.uv.build-backend]
 module-root = "sources"

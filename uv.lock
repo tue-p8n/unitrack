@@ -1281,15 +1281,6 @@ wheels = [
 ]
 
 [[package]]
-name = "nodeenv"
-version = "1.10.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/24/bf/d1bda4f6168e0b2e9e5958945e01910052158313224ada5ce1fb2e1113b8/nodeenv-1.10.0.tar.gz", hash = "sha256:996c191ad80897d076bdfba80a41994c2b47c68e224c542b48feba42ba00f8bb", size = 55611, upload-time = "2025-12-20T14:08:54.006Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/88/b2/d0896bdcdc8d28a7fc5717c305f1a861c26e18c05047949fb371034d98bd/nodeenv-1.10.0-py2.py3-none-any.whl", hash = "sha256:5bb13e3eed2923615535339b3c620e76779af4cb4c6a90deccc9e36b274d3827", size = 23438, upload-time = "2025-12-20T14:08:52.782Z" },
-]
-
-[[package]]
 name = "ninja"
 version = "1.13.2"
 source = { registry = "https://pypi.org/simple" }
@@ -1313,6 +1304,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/79/e7/fb0e828e89ac77ef77183a0834f17c4108e66088732fed86a3cc3c776a7a/ninja-1.13.2-py3-none-win32.whl", hash = "sha256:792cadbb9decfd1f776d4d0a6930feb46d08302eb57c176bcf26b09de5748e9f", size = 270319, upload-time = "2026-08-30T15:49:47.942Z" },
     { url = "https://files.pythonhosted.org/packages/3f/dd/3766b5f4d32e8a9b97d195496b0b01fbbe2e1a41669dab0cd6492a6ce199/ninja-1.13.2-py3-none-win_amd64.whl", hash = "sha256:1293f4078278b70d0ee4b6cc8f3a9e030656c9b2f59909970343c4fe76070118", size = 311798, upload-time = "2026-08-30T15:49:49.351Z" },
     { url = "https://files.pythonhosted.org/packages/b7/8d/59a31fa508070d042571d9d226b541a21000756817313f397da22287ad34/ninja-1.13.2-py3-none-win_arm64.whl", hash = "sha256:1db9852e528efa7702f5123969f86678663e46d57ff28ab13f5fd84d64a85fb1", size = 290620, upload-time = "2026-08-30T15:49:50.639Z" },
+]
+
+[[package]]
+name = "nodeenv"
+version = "1.10.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/24/bf/d1bda4f6168e0b2e9e5958945e01910052158313224ada5ce1fb2e1113b8/nodeenv-1.10.0.tar.gz", hash = "sha256:996c191ad80897d076bdfba80a41994c2b47c68e224c542b48feba42ba00f8bb", size = 55611, upload-time = "2025-12-20T14:08:54.006Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/88/b2/d0896bdcdc8d28a7fc5717c305f1a861c26e18c05047949fb371034d98bd/nodeenv-1.10.0-py2.py3-none-any.whl", hash = "sha256:5bb13e3eed2923615535339b3c620e76779af4cb4c6a90deccc9e36b274d3827", size = 23438, upload-time = "2025-12-20T14:08:52.782Z" },
 ]
 
 [[package]]
@@ -2343,9 +2343,13 @@ wheels = [
 [[package]]
 name = "torchmatch"
 version = "1.0.4"
-source = { git = "https://github.com/tue-p8n/torchmatch.git?tag=v1.0.4#e237813dde9c6d72c83e9cb397dc4fc81399dd28" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "torch" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e0/c7/aa43c2193473cadabe17b573b3b3c59926fc8f673fe8a95ef434045d2d31/torchmatch-1.0.4.tar.gz", hash = "sha256:0ca1c224d9b6377ac92a9e3fc3445b7ff16141f9bc072cb5abb4124f4a1cc850", size = 205080, upload-time = "2026-08-26T11:50:18.075Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/cb/f9/ed761111f04000e0a195a42d9789d90907111825b3c5a1471b4fa10d9014/torchmatch-1.0.4-cp313-abi3-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:02024b90f8804a0d5a39445517a27a9bee3a9d540a599cbf49d7581858b629b9", size = 1329565, upload-time = "2026-08-26T11:50:16.118Z" },
 ]
 
 [[package]]
@@ -2528,7 +2532,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.10.0" },
     { name = "tensordict", specifier = ">=0.11.0" },
     { name = "torch", specifier = ">=2.7" },
-    { name = "torchmatch", git = "https://github.com/tue-p8n/torchmatch.git?tag=v1.0.4" },
+    { name = "torchmatch", specifier = ">=1.0.4" },
     { name = "torchvision" },
     { name = "transformers", marker = "extra == 'benchmark'", specifier = ">=4.46.0" },
 ]

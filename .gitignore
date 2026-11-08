@@ -149,3 +149,4 @@ dmypy.json
 
 # learned-filter embedding extraction cache (regenerable; not committed)
 sources/unitrack/benchmarks/hota/weights/_extract_*.pt
+.torch-extensions/
