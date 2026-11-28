@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .base import KalmanLinear
+from .base import KalmanLinear, kalman_predict
 from .bbox import KalmanBBox
 from .centroid import KalmanCentroid2D, KalmanCentroid3D
 from .ensemble import (
@@ -16,7 +16,7 @@ from .information import (
     InformationUpdate,
     information_state_entries,
 )
-from .update import KalmanUpdate
+from .update import KalmanUpdate, kalman_update
 
 __all__ = [
     "EnsembleInitializer",
@@ -31,4 +31,6 @@ __all__ = [
     "KalmanUpdate",
     "enkf_state_entries",
     "information_state_entries",
+    "kalman_predict",
+    "kalman_update",
 ]

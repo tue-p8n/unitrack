@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `StaticTracker` and `StaticStage`: a tracker step over fixed-capacity tensors
+  for a cascade of gated, cost-limited association stages
+  with hard-replaced fields, an optional box Kalman state,
+  and the standard lifecycle.
+  It returns the identifiers of the equivalent `Tracker` pipeline
+  and exports with `torch.export.export` as a single graph.
+- `CostLimited` and `cost_limited_matching`: assignment with a cost limit
+  on the cost-limited objective, which leaves rows and columns without
+  allowed pairs out of the solve and traces with `torch.export.export`.
+- Tensor-level functions behind existing classes:
+  `cosine_distance`, `box_iou_distance`, `kalman_predict`, `kalman_update`,
+  and `standard_transitions`.
+
 ## [2.0.1] - 2026-07-27
 
 ### Added

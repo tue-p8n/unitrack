@@ -10,7 +10,7 @@ from unitrack.data import FrameContext, MatchOutcome, Tracklets
 
 from .status import TrackletStatus
 
-__all__ = ["NoLifecycle", "StandardLifecycle"]
+__all__ = ["NoLifecycle", "StandardLifecycle", "standard_transitions"]
 
 
 def _matched_mask(n: int, match: MatchOutcome, device: torch.device) -> torch.Tensor:
@@ -21,38 +21,54 @@ def _matched_mask(n: int, match: MatchOutcome, device: torch.device) -> torch.Te
     return out
 
 
-def _apply_transitions(  # noqa: PLR0913 — state-machine config; bundling adds boilerplate
-    cs: Tracklets,
-    match: MatchOutcome,
-    ctx: FrameContext,
+def standard_transitions(  # noqa: PLR0913
     *,
+    status: torch.Tensor,
+    hits: torch.Tensor,
+    time_since_update: torch.Tensor,
+    age: torch.Tensor,
+    frame_last_seen: torch.Tensor,
+    matched: torch.Tensor,
+    frame_idx: torch.Tensor,
     min_hits: int,
     max_age: int,
-    grace_period: int,
-    allow_reid: int,
-) -> tuple[Tracklets, torch.Tensor]:
+    grace_period: int = 0,
+    allow_reid: int = 0,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """
-    Run the StandardLifecycle state machine and return ``(updated_cs, removed_mask)``.
+    Apply the :class:`StandardLifecycle` transitions to tracklet columns.
 
-    Shared core between :class:`~unitrack.lifecycle.StandardLifecycle`
-    (which filters Removed rows) and :class:`~unitrack.lifecycle.SoftLifecycle`
-    (which keeps every row for shape-stable autograd). Status transitions are
-    intrinsically discrete; the soft path only avoids the row-removal step.
+    Parameters
+    ----------
+    status, hits, time_since_update, age, frame_last_seen
+        ``(N,)`` tracklet columns. Rows with ``age == 0`` are tracklets
+        spawned this frame and count as matched.
+    matched
+        ``(N,)`` bool mask of tracklets matched this frame.
+    frame_idx
+        Index of the current frame.
+    min_hits, max_age, grace_period, allow_reid
+        See :class:`StandardLifecycle`.
+
+    Returns
+    -------
+    tuple of torch.Tensor
+        Updated ``(status, hits, time_since_update, age, frame_last_seen)``.
+        Removed tracklets carry :attr:`TrackletStatus.Removed`.
+
     """
-    n = cs.batch_size[0]
-    matched = _matched_mask(n, match, cs.id.device)
     # Newly-spawned tracklets (age==0 entering this policy step) were created
     # from a detection on this frame; they're "matched by construction" even
     # though they aren't in match.matched_pairs (which references pre-init
     # tracklet indices only).
-    is_new = cs.age == 0
+    is_new = age == 0
     matched = matched | is_new
 
-    status = cs.status.clone()
-    orig_status = cs.status.clone()
-    hits = cs.hits.clone()
-    tsu = cs.time_since_update.clone()
-    age = cs.age + 1
+    orig_status = status.clone()
+    status = status.clone()
+    hits = hits.clone()
+    tsu = time_since_update.clone()
+    age = age + 1
 
     # New tracklets already have hits=1 from init; don't double-count.
     hits = torch.where(matched & ~is_new, hits + 1, hits)
@@ -89,9 +105,45 @@ def _apply_transitions(  # noqa: PLR0913 — state-machine config; bundling adds
         to_remove, torch.full_like(status, int(TrackletStatus.Removed)), status
     )
 
-    fls = cs.frame_last_seen.clone()
-    fls = torch.where(matched, ctx.frame_idx.to(fls.dtype), fls)
+    fls = frame_last_seen.clone()
+    fls = torch.where(matched, frame_idx.to(fls.dtype), fls)
 
+    return status, hits, tsu, age, fls
+
+
+def _apply_transitions(  # noqa: PLR0913 — state-machine config; bundling adds boilerplate
+    cs: Tracklets,
+    match: MatchOutcome,
+    ctx: FrameContext,
+    *,
+    min_hits: int,
+    max_age: int,
+    grace_period: int,
+    allow_reid: int,
+) -> tuple[Tracklets, torch.Tensor]:
+    """
+    Run the StandardLifecycle state machine and return ``(updated_cs, removed_mask)``.
+
+    Shared core between :class:`~unitrack.lifecycle.StandardLifecycle`
+    (which filters Removed rows) and :class:`~unitrack.lifecycle.SoftLifecycle`
+    (which keeps every row for shape-stable autograd). Status transitions are
+    intrinsically discrete; the soft path only avoids the row-removal step.
+    """
+    n = cs.batch_size[0]
+    matched = _matched_mask(n, match, cs.id.device)
+    status, hits, tsu, age, fls = standard_transitions(
+        status=cs.status,
+        hits=cs.hits,
+        time_since_update=cs.time_since_update,
+        age=cs.age,
+        frame_last_seen=cs.frame_last_seen,
+        matched=matched,
+        frame_idx=ctx.frame_idx,
+        min_hits=min_hits,
+        max_age=max_age,
+        grace_period=grace_period,
+        allow_reid=allow_reid,
+    )
     updated = (
         cs.set("status", status)
         .set("hits", hits)

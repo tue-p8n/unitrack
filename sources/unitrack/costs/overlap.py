@@ -13,7 +13,7 @@ from unitrack.data import CostExpression, Detections, FrameContext, Tracklets
 
 from .distance import _get_field
 
-__all__ = ["BoxCIoU", "BoxGIoU", "BoxIoU", "MaskIoU"]
+__all__ = ["BoxCIoU", "BoxGIoU", "BoxIoU", "MaskIoU", "box_iou_distance"]
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -92,6 +92,30 @@ def _pad_degenerate(boxes: torch.Tensor) -> torch.Tensor:
     return boxes
 
 
+def box_iou_distance(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+    """
+    ``1 - IoU`` between the ``xyxy`` boxes of ``a`` and ``b``.
+
+    Boxes without width or height are widened by one pixel first,
+    as in :class:`BoxIoU`.
+
+    Parameters
+    ----------
+    a : torch.Tensor
+        ``(N, 4)`` boxes.
+    b : torch.Tensor
+        ``(M, 4)`` boxes.
+
+    Returns
+    -------
+    torch.Tensor
+        ``(N, M)`` float32 distances in ``[0, 1]``.
+
+    """
+    iou = _tv_box_iou(_pad_degenerate(a.float()), _pad_degenerate(b.float()))
+    return 1.0 - iou
+
+
 @dataclasses.dataclass(frozen=True, slots=True)
 class BoxIoU:
     """
@@ -131,10 +155,9 @@ class BoxIoU:
 
         """
         del ctx
-        a = _pad_degenerate(_get_field(cs, self.field).float())
-        b = _pad_degenerate(_get_field(ds, self.field).float())
-        iou = _tv_box_iou(a, b)
-        return CostExpression.from_matrix(1.0 - iou)
+        a = _get_field(cs, self.field)
+        b = _get_field(ds, self.field)
+        return CostExpression.from_matrix(box_iou_distance(a, b))
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
