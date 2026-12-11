@@ -1,0 +1,21 @@
+# The Unitrack documentation site, published at https://unitrack.khws.io.
+# Build it with `docyard build`, edit it with `docyard dev`.
+
+[site]
+title = "Unitrack"
+description = "Unified multi-object tracking."
+url = "https://unitrack.khws.io"
+repo = "https://github.com/tue-p8n/unitrack"
+content = "docs"
+assets = "docs-assets"
+# Kept apart from dist/, where the Python wheel and sdist are built.
+output = "dist-docs"
+design = "horizon"
+favicon = "/favicon.svg"
+logo = { light = "/logo-light.svg", dark = "/logo-dark.svg", alt = "Unitrack" }
+
+[[api]]
+language = "python"
+name = "unitrack"
+src = "sources/unitrack"
+source_url = "https://github.com/tue-p8n/unitrack/blob/{rev}/{path}#L{line}"

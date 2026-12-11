@@ -177,7 +177,7 @@ docstring-code-line-length = "dynamic"
 # the environment can run the full developer surface out of the box: the test
 # suite (dev), the tutorial notebooks (notebooks), and the HPO example
 # (examples -> optuna). The documentation site is built by docyard (see
-# flake.nix), not from a uv dependency group. The real-data HPO path
+# docyard.toml), not from a uv dependency group. The real-data HPO path
 # additionally needs `transformers` and `pillow`; install those on demand
 # (see examples/hpo_sweep/README.md) to avoid pulling heavy weights by default.
 default-groups = ["dev", "notebooks", "examples"]

@@ -27,7 +27,8 @@ develop-eggs/
 dist/
 downloads/
 
-# docyard (docs site build output)
+# docyard (generated site and docs site build output)
+.docyard/
 dist-docs/
 eggs/
 .eggs/
