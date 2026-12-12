@@ -20,11 +20,12 @@ bound beyond which one more pair always outweighs any difference in total
 cost. Rows and columns without any allowed pair are removed before solving,
 so they cannot change which of several pairs of equal cost is chosen.
 
-The solve runs in double precision on the CPU with the Jonker-Volgenant
-operators of ``torchmatch``, chosen by the size of the reduced matrix as
-:func:`torchmatch.assignment.solve` does. Inside a traced graph the choice is
-made with :func:`torch.cond`, so a graph exported once picks the same
-operator as eager code for every matrix.
+The solve runs in double precision on the CPU with the dense
+Jonker-Volgenant operator of ``torchmatch``, the operator that
+:func:`torchmatch.assignment.solve` runs for CPU matrices. Inside a traced
+graph the case of a matrix without allowed pairs is chosen with
+:func:`torch.cond`, so a graph exported once takes the same path as eager
+code for every matrix.
 """
 
 from __future__ import annotations
@@ -38,11 +39,6 @@ import torchmatch.assignment  # noqa: F401  (registers ``torch.ops.assignment``)
 from ._base import Assignment
 
 __all__ = ["CostLimited", "cost_limited_matching"]
-
-# Matrices of at most this many cells use the scalar operator; larger square
-# ones use the compact operator and the rest the dense one, as in
-# :func:`torchmatch.assignment.solve`.
-_SCALAR_MAX_CELLS = 64
 
 
 def _sentinel_min(x: torch.Tensor, fallback: float) -> torch.Tensor:
@@ -145,14 +141,7 @@ def cost_limited_matching(cost: torch.Tensor, max_cost: float) -> torch.Tensor:
     cost = cost.detach().to(device="cpu", dtype=torch.float64)
     allowed = torch.isfinite(cost) & (cost < max_cost)
     num_rows = allowed.any(dim=1).sum()
-    num_cols = allowed.any(dim=0).sum()
     ops = torch.ops.assignment
-
-    def scalar(c: torch.Tensor, a: torch.Tensor) -> torch.Tensor:
-        return _solve_reduced(ops.jonker_scalar, c, a, max_cost)
-
-    def compact(c: torch.Tensor, a: torch.Tensor) -> torch.Tensor:
-        return _solve_reduced(ops.jonker_compact, c, a, max_cost)
 
     def dense(c: torch.Tensor, a: torch.Tensor) -> torch.Tensor:
         return _solve_reduced(ops.jonker_dense, c, a, max_cost)
@@ -161,14 +150,7 @@ def cost_limited_matching(cost: torch.Tensor, max_cost: float) -> torch.Tensor:
         del a
         return torch.full((c.shape[0],), -1, dtype=torch.int64, device=c.device)
 
-    def large(c: torch.Tensor, a: torch.Tensor) -> torch.Tensor:
-        return _branch(num_rows == num_cols, compact, dense, (c, a))
-
-    def some(c: torch.Tensor, a: torch.Tensor) -> torch.Tensor:
-        small = num_rows * num_cols <= _SCALAR_MAX_CELLS
-        return _branch(small, scalar, large, (c, a))
-
-    return _branch(num_rows > 0, some, none, (cost, allowed))
+    return _branch(num_rows > 0, dense, none, (cost, allowed))
 
 
 class CostLimited(Assignment):

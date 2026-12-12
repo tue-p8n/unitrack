@@ -39,7 +39,7 @@ dependencies = [
   "scipy>=1.10.0",
   "numpy>=2.0.0",
   "tensordict>=0.11.0",
-  "torchmatch>=1.0.4",
+  "torchmatch>=2.0.0",
 ]
 
 [project.optional-dependencies]

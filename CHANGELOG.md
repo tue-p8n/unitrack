@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `cosine_distance`, `box_iou_distance`, `kalman_predict`, `kalman_update`,
   and `standard_transitions`.
 
+### Changed
+
+- Require `torchmatch` 2.0.0 or later.
+  `cost_limited_matching` solves every reduced matrix
+  with the dense Jonker-Volgenant operator,
+  since the scalar and compact operators no longer exist.
+
 ## [2.0.1] - 2026-07-27
 
 ### Added
