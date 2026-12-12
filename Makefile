@@ -44,6 +44,6 @@ dist:
 	uv run twine upload dist/*
 
 docs:
-	nix run .#docs-build
+	docyard build
 
 .PHONY: help install check test benchmark coverage dist build clean compile docs

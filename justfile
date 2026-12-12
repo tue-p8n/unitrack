@@ -38,7 +38,7 @@ bench-batched-full:
 
 # Build the docyard documentation site
 docs:
-    nix run .#docs-build
+    docyard build
 
 # ── Housekeeping ──────────────────────────────────────────────────────────────
 

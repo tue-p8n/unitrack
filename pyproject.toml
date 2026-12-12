@@ -60,7 +60,7 @@ benchmark = [
 
 [project.urls]
 Repository = "https://github.com/tue-p8n/unitrack"
-Documentation = "https://unitrack.khws.io"
+Documentation = "https://tue-p8n.github.io/unitrack"
 Issues = "https://github.com/tue-p8n/unitrack/issues"
 Changelog = "https://github.com/tue-p8n/unitrack/blob/main/CHANGELOG.md"
 
@@ -68,8 +68,8 @@ Changelog = "https://github.com/tue-p8n/unitrack/blob/main/CHANGELOG.md"
 dev = [
   "hypothesis>=6.140.2",
   "nbstripout>=0.9.0",
-  # torchmatch falls back to JIT-compiling its extensions (e.g. CUDA, when no
-  # prebuilt binary loads) and needs ninja for that.
+  # torchmatch falls back to JIT-compiling its CPU extensions when no prebuilt
+  # binary loads, and needs ninja for that.
   "ninja>=1.11.1",
   "prek",
   "pytest>=8.4.2",
@@ -177,7 +177,7 @@ docstring-code-line-length = "dynamic"
 # the environment can run the full developer surface out of the box: the test
 # suite (dev), the tutorial notebooks (notebooks), and the HPO example
 # (examples -> optuna). The documentation site is built by docyard (see
-# flake.nix), not from a uv dependency group. The real-data HPO path
+# docyard.toml), not from a uv dependency group. The real-data HPO path
 # additionally needs `transformers` and `pillow`; install those on demand
 # (see examples/hpo_sweep/README.md) to avoid pulling heavy weights by default.
 default-groups = ["dev", "notebooks", "examples"]

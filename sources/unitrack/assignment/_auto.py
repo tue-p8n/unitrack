@@ -38,7 +38,7 @@ class Prefer(enum.StrEnum):
     """Force the CPU LAPJV solver. Same as ``AUTO`` for now."""
 
     CUDA = "cuda"
-    """Force the torchmatch CUDA solver (Munkres/Lawler via AUTO dispatch)."""
+    """Force the torchmatch CUDA solver (Munkres, the default LAP backend)."""
 
 
 def _require_cuda(prefer: Prefer) -> None:

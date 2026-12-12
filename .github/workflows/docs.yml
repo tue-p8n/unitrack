@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     # Per-ref group: pushing a new commit to the same branch/PR cancels the
     # previous in-flight build, but builds on different refs run in parallel.
     # Main-branch builds are never cancelled so an in-flight deploy completes.
@@ -19,21 +20,22 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v17
+        uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v7
         with:
-          extra-conf: |
-            access-tokens = github.com=${{ secrets.DOCYARD_PAT }}
+          node-version: 24
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      # The API reference is extracted with griffe.
+      - run: pip install griffe
+      - run: bun add --global docyard@1.0.2
       - name: Build docs site
-        env:
-          NODE_OPTIONS: --max-old-space-size=6144
-          NUXT_PUBLIC_SITE_URL: https://unitrack.khws.io
-          NUXT_APP_BASE_URL: /
-        run: nix run .#docs-build
+        run: docyard build
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist-docs
   deploy:
@@ -55,4 +57,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

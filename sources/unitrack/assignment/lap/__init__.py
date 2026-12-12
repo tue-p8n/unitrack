@@ -1,7 +1,7 @@
 """
 CUDA LAP solvers backed by :mod:`torchmatch.assignment`.
 
-Three backends (classical/Munkres, tree/Lawler, hybrid/deprecated) plus
+Three backends (classical/Munkres, tree/Lawler, hybrid) plus
 a batched entry point. Prefer
 :func:`unitrack.assignment.auto_assignment` /
 :class:`unitrack.assignment.AutoLAP` for new code; reach for these

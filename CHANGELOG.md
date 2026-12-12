@@ -25,9 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Require `torchmatch` 2.0.0 or later.
-  `cost_limited_matching` solves every reduced matrix
-  with the dense Jonker-Volgenant operator,
-  since the scalar and compact operators no longer exist.
+- `lap.Backend.HYBRID` runs the hybrid Hungarian solver of `torchmatch`
+  instead of falling back to Munkres with a deprecation warning.
 
 ## [2.0.1] - 2026-07-27
 
