@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Require `torchmatch` 2.0.0 or later.
+- `lap.Backend.HYBRID` runs the hybrid Hungarian solver of `torchmatch`
+  instead of falling back to Munkres with a deprecation warning.
+
 ## [2.0.1] - 2026-07-27
 
 ### Added

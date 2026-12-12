@@ -39,7 +39,7 @@ dependencies = [
   "scipy>=1.10.0",
   "numpy>=2.0.0",
   "tensordict>=0.11.0",
-  "torchmatch>=1.0.4",
+  "torchmatch>=2.0.0",
 ]
 
 [project.optional-dependencies]
@@ -68,8 +68,8 @@ Changelog = "https://github.com/tue-p8n/unitrack/blob/main/CHANGELOG.md"
 dev = [
   "hypothesis>=6.140.2",
   "nbstripout>=0.9.0",
-  # torchmatch falls back to JIT-compiling its extensions (e.g. CUDA, when no
-  # prebuilt binary loads) and needs ninja for that.
+  # torchmatch falls back to JIT-compiling its CPU extensions when no prebuilt
+  # binary loads, and needs ninja for that.
   "ninja>=1.11.1",
   "prek",
   "pytest>=8.4.2",
