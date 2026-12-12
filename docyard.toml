@@ -1,10 +1,10 @@
-# The Unitrack documentation site, published at https://unitrack.khws.io.
+# The Unitrack documentation site, published at https://tue-p8n.github.io/unitrack.
 # Build it with `docyard build`, edit it with `docyard dev`.
 
 [site]
 title = "Unitrack"
 description = "Unified multi-object tracking."
-url = "https://unitrack.khws.io"
+url = "https://tue-p8n.github.io/unitrack"
 repo = "https://github.com/tue-p8n/unitrack"
 content = "docs"
 assets = "docs-assets"

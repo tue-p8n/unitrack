@@ -60,7 +60,7 @@ benchmark = [
 
 [project.urls]
 Repository = "https://github.com/tue-p8n/unitrack"
-Documentation = "https://unitrack.khws.io"
+Documentation = "https://tue-p8n.github.io/unitrack"
 Issues = "https://github.com/tue-p8n/unitrack/issues"
 Changelog = "https://github.com/tue-p8n/unitrack/blob/main/CHANGELOG.md"
 
