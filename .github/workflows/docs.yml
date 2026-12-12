@@ -30,7 +30,7 @@ jobs:
           python-version: "3.13"
       # The API reference is extracted with griffe.
       - run: pip install griffe
-      - run: bun add --global docyard@1.0.0
+      - run: bun add --global docyard@1.0.2
       - name: Build docs site
         run: docyard build
       - name: Upload Pages artifact

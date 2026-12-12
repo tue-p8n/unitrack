@@ -1,6 +1,5 @@
 ---
 hero:
-  variant: centered
   specs:
     - PyTorch-native
     - SORT-family pipeline
