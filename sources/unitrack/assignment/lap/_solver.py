@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import enum
 import typing
-import warnings
 
 import torch
 import torchmatch.assignment as tma
@@ -25,25 +24,21 @@ class Backend(enum.StrEnum):
     """Classical augmenting-path Hungarian solver (Munkres)."""
 
     HYBRID = "hybrid"
-    """Deprecated. Falls back to :attr:`CLASSICAL` (Munkres)."""
+    """Hybrid Hungarian solver."""
 
     TREE = "tree"
     """Parallel BFS tree-augmentation Hungarian solver (Lawler)."""
 
 
+_TMA_BACKENDS: typing.Final = {
+    Backend.CLASSICAL: tma.Backend.MUNKRES,
+    Backend.HYBRID: tma.Backend.HYBRID,
+    Backend.TREE: tma.Backend.LAWLER,
+}
+
+
 def _to_tma_backend(backend: Backend) -> tma.Backend:
-    if backend == Backend.HYBRID:
-        warnings.warn(
-            "Backend.HYBRID is deprecated and has no torchmatch equivalent; "
-            "falling back to Backend.CLASSICAL (Munkres). "
-            "Use Backend.CLASSICAL or Backend.TREE instead.",
-            DeprecationWarning,
-            stacklevel=3,
-        )
-        return tma.Backend.MUNKRES
-    if backend == Backend.TREE:
-        return tma.Backend.LAWLER
-    return tma.Backend.MUNKRES
+    return _TMA_BACKENDS[backend]
 
 
 class LAP(Assignment):
