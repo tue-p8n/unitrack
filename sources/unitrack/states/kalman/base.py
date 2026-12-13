@@ -8,7 +8,33 @@ import torch
 
 from unitrack.data import FrameContext, Tracklets
 
-__all__ = ["KalmanLinear"]
+__all__ = ["KalmanLinear", "kalman_predict"]
+
+
+def kalman_predict(
+    mean: torch.Tensor, cov: torch.Tensor, f: torch.Tensor, q: torch.Tensor
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """
+    Advance a batch of linear-Gaussian states by one predict step.
+
+    Parameters
+    ----------
+    mean : torch.Tensor
+        ``(N, D)`` state means.
+    cov : torch.Tensor
+        ``(N, D, D)`` state covariances.
+    f : torch.Tensor
+        ``(D, D)`` state-transition matrix.
+    q : torch.Tensor
+        ``(D, D)`` process-noise covariance of this step.
+
+    Returns
+    -------
+    tuple of torch.Tensor
+        Predicted ``(mean, cov)``: ``mean @ f.T`` and ``f @ cov @ f.T + q``.
+
+    """
+    return mean @ f.T, f @ cov @ f.T + q
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -100,6 +126,5 @@ class KalmanLinear:
             # multiplication broadcasts and stays on-device.
             dt = ctx.delta.to(device=device, dtype=mean.dtype)
             q = q * dt
-        new_mean = mean @ f.T
-        new_cov = f @ cov @ f.T + q
+        new_mean, new_cov = kalman_predict(mean, cov, f, q)
         return cs.set(self.field, new_mean).set(self.cov_field, new_cov)

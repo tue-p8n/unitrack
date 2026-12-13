@@ -3,13 +3,68 @@
 from __future__ import annotations
 
 import dataclasses
+from collections.abc import Callable
 
 import torch
 
 from unitrack.data import Detections, FrameContext, MatchOutcome, Tracklets
 from unitrack.states.kalman.project import solve_psd
 
-__all__ = ["KalmanUpdate"]
+__all__ = ["KalmanUpdate", "kalman_update"]
+
+
+def kalman_update(  # noqa: PLR0913
+    x: torch.Tensor,
+    p: torch.Tensor,
+    z: torch.Tensor,
+    h: torch.Tensor,
+    r: torch.Tensor,
+    *,
+    solve: Callable[[torch.Tensor, torch.Tensor], torch.Tensor] = torch.linalg.solve,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """
+    Apply the Kalman measurement update to a batch of states.
+
+    Parameters
+    ----------
+    x : torch.Tensor
+        ``(K, D)`` state means.
+    p : torch.Tensor
+        ``(K, D, D)`` state covariances.
+    z : torch.Tensor
+        ``(K, M)`` measurements.
+    h : torch.Tensor
+        ``(M, D)`` measurement matrix.
+    r : torch.Tensor
+        ``(M, M)`` measurement-noise covariance.
+    solve : callable, optional
+        Solver of ``a @ out = b`` for the innovation covariance ``a``.
+
+    Returns
+    -------
+    tuple of torch.Tensor
+        Updated ``(mean, cov)`` of shapes ``(K, D)`` and ``(K, D, D)``.
+
+    """
+    y = z - x @ h.T  # (K, M)
+    s = h @ p @ h.T + r  # (K, M, M)
+    # gain = p h^T s^-1
+    ht = h.T
+    gain = solve(s, (p @ ht).transpose(-1, -2)).transpose(-1, -2)
+
+    x_new = x + (gain @ y.unsqueeze(-1)).squeeze(-1)
+    # Joseph form: (I - K H) P (I - K H)^T + K R K^T. Preserves PSD of P
+    # under finite-precision arithmetic where the standard form
+    # (I - K H) P can drift into the indefinite cone.
+    eye = torch.eye(p.shape[-1], device=p.device, dtype=p.dtype)
+    kh = gain @ h
+    i_minus_kh = eye - kh
+    gain_t = gain.transpose(-1, -2)
+    p_new = i_minus_kh @ p @ i_minus_kh.transpose(-1, -2) + gain @ r @ gain_t
+    # Symmetrise to clean up float-precision asymmetry that accumulates
+    # over many frames and can push covariance off the PSD cone.
+    p_new = 0.5 * (p_new + p_new.transpose(-1, -2))
+    return x_new, p_new
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -91,26 +146,9 @@ class KalmanUpdate:
         device = x.device
         h = self.H.to(device=device, dtype=x.dtype)
         r = self.R.to(device=device, dtype=x.dtype)
-        y = z - x @ h.T  # (K, M)
-        s = h @ p @ h.T + r  # (K, M, M)
-        # gain = p h^T s^-1
-        ht = h.T
-        gain = solve_psd(s, (p @ ht).transpose(-1, -2), label="KalmanUpdate").transpose(
-            -1, -2
+        x_new, p_new = kalman_update(
+            x, p, z, h, r, solve=lambda a, b: solve_psd(a, b, label="KalmanUpdate")
         )
-
-        x_new = x + (gain @ y.unsqueeze(-1)).squeeze(-1)
-        # Joseph form: (I - K H) P (I - K H)^T + K R K^T. Preserves PSD of P
-        # under finite-precision arithmetic where the standard form
-        # (I - K H) P can drift into the indefinite cone.
-        eye = torch.eye(p.shape[-1], device=p.device, dtype=p.dtype)
-        kh = gain @ h
-        i_minus_kh = eye - kh
-        gain_t = gain.transpose(-1, -2)
-        p_new = i_minus_kh @ p @ i_minus_kh.transpose(-1, -2) + gain @ r @ gain_t
-        # Symmetrise to clean up float-precision asymmetry that accumulates
-        # over many frames and can push covariance off the PSD cone.
-        p_new = 0.5 * (p_new + p_new.transpose(-1, -2))
 
         mean[cs_idx] = x_new
         cov[cs_idx] = p_new

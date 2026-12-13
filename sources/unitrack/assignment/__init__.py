@@ -12,6 +12,7 @@ from __future__ import annotations
 from ._auction import Auction, auction_assignment
 from ._auto import AutoLAP, Prefer, auto_assignment, auto_batch_assignment
 from ._base import Assignment
+from ._cost_limited import CostLimited, cost_limited_matching
 from ._greedy import Greedy, greedy_assignment
 from ._hungarian import Hungarian, hungarian_assignment
 from ._jonker import Jonker, jonker_volgenant_assignment
@@ -36,6 +37,7 @@ __all__ = [
     "Auction",
     "AutoLAP",
     "ClipAssociator",
+    "CostLimited",
     "Greedy",
     "Hungarian",
     "Jonker",
@@ -44,6 +46,7 @@ __all__ = [
     "auction_assignment",
     "auto_assignment",
     "auto_batch_assignment",
+    "cost_limited_matching",
     "gather_total_cost",
     "greedy_assignment",
     "hungarian_assignment",

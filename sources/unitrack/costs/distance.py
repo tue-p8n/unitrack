@@ -9,7 +9,15 @@ import torch
 from unitrack.data import CostExpression, Detections, FrameContext, Tracklets
 from unitrack.states.kalman.project import mahalanobis_d2
 
-__all__ = ["RBF", "BiSoftmax", "CDist", "Chamfer", "Cosine", "Mahalanobis"]
+__all__ = [
+    "RBF",
+    "BiSoftmax",
+    "CDist",
+    "Chamfer",
+    "Cosine",
+    "Mahalanobis",
+    "cosine_distance",
+]
 
 
 def _get_field(obj, name: str) -> torch.Tensor:
@@ -18,6 +26,32 @@ def _get_field(obj, name: str) -> torch.Tensor:
         msg = f"required field {name!r} not present on {type(obj).__name__}"
         raise KeyError(msg)
     return getattr(obj, name)
+
+
+def cosine_distance(
+    a: torch.Tensor, b: torch.Tensor, *, eps: float = 1e-5
+) -> torch.Tensor:
+    """
+    ``1 - cosine_similarity`` between the rows of ``a`` and ``b``.
+
+    Parameters
+    ----------
+    a : torch.Tensor
+        ``(N, C)`` vectors.
+    b : torch.Tensor
+        ``(M, C)`` vectors.
+    eps : float, optional
+        Lower bound on the L2 norm used for normalisation.
+
+    Returns
+    -------
+    torch.Tensor
+        ``(N, M)`` distances in ``[0, 2]``.
+
+    """
+    a_norm = a / a.norm(dim=-1, keepdim=True).clamp_min(eps)
+    b_norm = b / b.norm(dim=-1, keepdim=True).clamp_min(eps)
+    return 1.0 - a_norm @ b_norm.mT
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -65,10 +99,7 @@ class Cosine:
         del ctx
         a = _get_field(cs, self.field)
         b = _get_field(ds, self.field)
-        a_norm = a / a.norm(dim=-1, keepdim=True).clamp_min(self.eps)
-        b_norm = b / b.norm(dim=-1, keepdim=True).clamp_min(self.eps)
-        sim = a_norm @ b_norm.mT
-        return CostExpression.from_matrix(1.0 - sim)
+        return CostExpression.from_matrix(cosine_distance(a, b, eps=self.eps))
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

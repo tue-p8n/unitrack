@@ -10,9 +10,17 @@ holds throughout: a cost of ``0`` is a perfect match.
 from __future__ import annotations
 
 from .combinators import Reduce, Reduction, Sinkhorn, Weighted
-from .distance import RBF, BiSoftmax, CDist, Chamfer, Cosine, Mahalanobis
+from .distance import (
+    RBF,
+    BiSoftmax,
+    CDist,
+    Chamfer,
+    Cosine,
+    Mahalanobis,
+    cosine_distance,
+)
 from .gallery import GalleryCost
-from .overlap import BoxCIoU, BoxGIoU, BoxIoU, MaskIoU
+from .overlap import BoxCIoU, BoxGIoU, BoxIoU, MaskIoU, box_iou_distance
 
 __all__ = [
     "RBF",
@@ -30,4 +38,6 @@ __all__ = [
     "Reduction",
     "Sinkhorn",
     "Weighted",
+    "box_iou_distance",
+    "cosine_distance",
 ]
