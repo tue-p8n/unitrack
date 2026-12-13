@@ -21,6 +21,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Check out the design
+        uses: actions/checkout@v7
+        with:
+          repository: tue-p8n/brand
+          ref: v1.0.0
+          path: .brand
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v7
         with:
@@ -30,7 +36,7 @@ jobs:
           python-version: "3.13"
       # The API reference is extracted with griffe.
       - run: pip install griffe
-      - run: bun add --global docyard@1.0.2
+      - run: bun add --global docyard@1.0.3
       - name: Build docs site
         run: docyard build
       - name: Upload Pages artifact
