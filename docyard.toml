@@ -10,9 +10,8 @@ content = "docs"
 assets = "docs-assets"
 # Kept apart from dist/, where the Python wheel and sdist are built.
 output = "dist-docs"
-design = "horizon"
+design = ".brand/DESIGN.md"
 favicon = "/favicon.svg"
-logo = { light = "/logo-light.svg", dark = "/logo-dark.svg", alt = "Unitrack" }
 
 [[api]]
 language = "python"
