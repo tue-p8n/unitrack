@@ -24,9 +24,10 @@ jobs:
       - name: Check out the design
         uses: actions/checkout@v7
         with:
-          repository: tue-p8n/brand
-          ref: v1.0.0
+          repository: tue-p8n/tue-p8n.github.io
+          ref: design-v1.0.0
           path: .brand
+          sparse-checkout: brand
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v7
         with:
