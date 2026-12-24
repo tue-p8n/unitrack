@@ -10,8 +10,11 @@ content = "docs"
 assets = "docs-assets"
 # Kept apart from dist/, where the Python wheel and sdist are built.
 output = "dist-docs"
-design = ".brand/brand/DESIGN.md"
 favicon = "/favicon.svg"
+
+# The design and the bar come from tue-p8n.github.io.
+[family]
+root = "git+https://github.com/tue-p8n/tue-p8n.github.io"
 
 [[api]]
 language = "python"
