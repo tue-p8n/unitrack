@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: tue-p8n/tue-p8n.github.io
-          ref: design-v1.1.1
+          ref: design-v1.2.0
           path: .brand
           sparse-checkout: brand
       - uses: oven-sh/setup-bun@v2
@@ -37,7 +37,7 @@ jobs:
           python-version: "3.13"
       # The API reference is extracted with griffe.
       - run: pip install griffe
-      - run: bun add --global docyard@1.0.4
+      - run: bun add --global "docyard@$(jq -r .docyard docyard.lock)"
       - name: Build docs site
         run: docyard build
       - name: Upload Pages artifact
