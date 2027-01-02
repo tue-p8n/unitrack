@@ -47,7 +47,7 @@ class TrackletMemory:
     def load(self, snapshot: Tracklets, next_id: int) -> None:
         """Replace ``snapshot`` and ``next_id`` with external values."""
         self.snapshot = snapshot
-        self.next_id = int(next_id)
+        self.next_id = next_id
 
     def fork(self) -> TrackletMemory:
         """

@@ -88,7 +88,7 @@ def _extend_match_with_new_spawns(
     )
 
 
-def _drop_removed(lifecycled: Tracklets) -> tuple[Tracklets, torch.Tensor]:
+def _drop_removed(lifecycled: Tracklets) -> tuple[Tracklets, torch.Tensor[[int]]]:
     """
     Project ``lifecycled`` to a visible view of non-Removed rows.
 
@@ -116,7 +116,7 @@ def _drop_removed(lifecycled: Tracklets) -> tuple[Tracklets, torch.Tensor]:
         dtype=torch.int64,
         device=lifecycled.id.device,
     )
-    return visible_view, remap
+    return visible_view, remap  # pyrefly: ignore[bad-return]
 
 
 def _remap_match_for_visibility(

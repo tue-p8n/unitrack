@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 import torch
 import torch.fx
 import typing_extensions as TX  # noqa: N812
 from torch import Tensor
 
-from ._base import Assignment
+from ._base import Assignment, AssignmentResult
+
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
 
 __all__ = ["Hungarian", "hungarian_assignment"]
 
@@ -17,7 +22,9 @@ class Hungarian(Assignment):
     r"""Hungarian-algorithm LAP solver wrapping the SciPy implementation."""
 
     @TX.override
-    def _assign(self, cost_matrix: Tensor) -> tuple[Tensor, Tensor, Tensor]:
+    def _assign[N: IntVar, M: IntVar](
+        self, cost_matrix: Tensor[[N, M]]
+    ) -> AssignmentResult:
         """
         Solve the assignment problem using the Hungarian algorithm.
 
@@ -36,9 +43,9 @@ class Hungarian(Assignment):
         return hungarian_assignment(cost_matrix)
 
 
-def hungarian_assignment(
-    cost_matrix: torch.Tensor,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+def hungarian_assignment[N: IntVar, M: IntVar](
+    cost_matrix: torch.Tensor[[N, M]],
+) -> AssignmentResult:
     """
     Solve a LAP via SciPy's Hungarian implementation.
 

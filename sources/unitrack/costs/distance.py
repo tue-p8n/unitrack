@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import dataclasses
+from typing import TYPE_CHECKING
 
 import torch
 
 from unitrack.data import CostExpression, Detections, FrameContext, Tracklets
 from unitrack.states.kalman.project import mahalanobis_d2
+
+if TYPE_CHECKING:
+    from shape_extensions import IntTuple, IntVar
 
 __all__ = [
     "RBF",
@@ -28,9 +32,12 @@ def _get_field(obj, name: str) -> torch.Tensor:
     return getattr(obj, name)
 
 
-def cosine_distance(
-    a: torch.Tensor, b: torch.Tensor, *, eps: float = 1e-5
-) -> torch.Tensor:
+def cosine_distance[Bs: IntTuple, N: IntVar, M: IntVar, C: IntVar](
+    a: torch.Tensor[[*Bs, N, C]],
+    b: torch.Tensor[[*Bs, M, C]],
+    *,
+    eps: float = 1e-5,
+) -> torch.Tensor[[*Bs, N, M]]:
     """
     ``1 - cosine_similarity`` between the rows of ``a`` and ``b``.
 

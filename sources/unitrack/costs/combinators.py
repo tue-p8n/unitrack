@@ -139,8 +139,8 @@ class Reduce:
                 m = stacked.min(dim=0).values
             case Reduction.MAX:
                 m = stacked.max(dim=0).values
-            case _:  # pyright: ignore[reportUnreachable]
-                msg = f"Reduce: unknown reduction method {method!r}"  # pyright: ignore[reportUnreachable]
+            case _:
+                msg = f"Reduce: unknown reduction method {method!r}"
                 raise ValueError(msg)
         # Combine attached gates pointwise (AND for masks; sum for biases).
         gate_pair = None

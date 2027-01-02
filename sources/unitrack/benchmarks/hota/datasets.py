@@ -73,7 +73,14 @@ class CityscapesDVPSDataset:
                 frames=self._iter_frames(env, seq, frames),
             )
 
-    def _iter_frames(self, env, seq, frames) -> Iterator[tuple[np.ndarray, np.ndarray]]:
+    def _iter_frames(
+        self, env, seq, frames
+    ) -> Iterator[
+        tuple[
+            np.ndarray[[int, int, 3], np.dtype[np.uint8]],
+            np.ndarray[[int, int], np.dtype[np.int64]],
+        ]
+    ]:
         for frame in frames:
             with env.begin() as txn:
                 img_buf = self._require(txn, seq, frame, "image")

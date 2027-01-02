@@ -85,7 +85,7 @@ class Detections(TensorDict):
         super().__init__(**kwargs)  # type: ignore[arg-type]
 
     @property
-    def index(self) -> torch.Tensor:
+    def index(self) -> torch.Tensor[[int]]:
         """``int64`` shape ``(M,)`` caller-assigned detection index."""
         return self["index"]  # type: ignore[invalid-return-type]
 

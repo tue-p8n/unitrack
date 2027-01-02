@@ -38,7 +38,7 @@ __all__ = ["KalmanBBox"]
 BBoxModel = typing.Literal["sort", "deepsort"]
 
 
-def _sort_f(dt: float) -> torch.Tensor:
+def _sort_f(dt: float) -> torch.Tensor[[7, 7]]:
     """
     Build SORT 7-dim state-transition matrix.
 
@@ -51,7 +51,7 @@ def _sort_f(dt: float) -> torch.Tensor:
     return f
 
 
-def _sort_h() -> torch.Tensor:
+def _sort_h() -> torch.Tensor[[4, 7]]:
     """Build SORT measurement matrix (observe x, y, a, h from 7-D state)."""
     h = torch.zeros(4, 7)
     h[0, 0] = 1.0
@@ -61,7 +61,7 @@ def _sort_h() -> torch.Tensor:
     return h
 
 
-def _deepsort_f(dt: float) -> torch.Tensor:
+def _deepsort_f(dt: float) -> torch.Tensor[[8, 8]]:
     """
     Build DeepSORT 8-dim state-transition matrix.
 
@@ -77,7 +77,7 @@ def _deepsort_f(dt: float) -> torch.Tensor:
     return f
 
 
-def _deepsort_h() -> torch.Tensor:
+def _deepsort_h() -> torch.Tensor[[4, 8]]:
     """Build DeepSORT measurement matrix (observe x, y, a, h from 8-D state)."""
     h = torch.zeros(4, 8)
     h[0, 0] = 1.0
@@ -91,11 +91,13 @@ def _model_dim(model: BBoxModel) -> int:
     return 8 if model == "deepsort" else 7
 
 
-def _model_f(model: BBoxModel, dt: float) -> torch.Tensor:
+def _model_f(
+    model: BBoxModel, dt: float
+) -> torch.Tensor[[7, 7]] | torch.Tensor[[8, 8]]:
     return _deepsort_f(dt) if model == "deepsort" else _sort_f(dt)
 
 
-def _model_h(model: BBoxModel) -> torch.Tensor:
+def _model_h(model: BBoxModel) -> torch.Tensor[[4, 7]] | torch.Tensor[[4, 8]]:
     return _deepsort_h() if model == "deepsort" else _sort_h()
 
 

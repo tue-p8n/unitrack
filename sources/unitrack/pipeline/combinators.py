@@ -385,7 +385,7 @@ def _run_sequential_match(
         detections_residual_index=ds_remap,
         per_match_cost=per_cost,
         soft_plan=first_soft_plan,
-        batch_size=[],
+        batch_size=[],  # pyrefly: ignore[unexpected-keyword]
     )
 
 
@@ -613,7 +613,7 @@ class Iterate:
             detections_residual_index=ds_remap,
             per_match_cost=per_cost,
             soft_plan=first_soft_plan,
-            batch_size=[],
+            batch_size=[],  # pyrefly: ignore[unexpected-keyword]
         )
 
 
@@ -680,7 +680,7 @@ class Gated:
 
         """
         g = self.gate(cs, ds, ctx)
-        return _gated_dispatch(g, self.then, cs=cs, ds=ds, ctx=ctx, cost=cost)
+        return _gated_dispatch(g, self.then, cs=cs, ds=ds, ctx=ctx, cost=cost)  # pyrefly: ignore[bad-return]
 
 
 def _gated_dispatch(  # noqa: PLR0913
@@ -779,7 +779,7 @@ def _remap_cs(
         detections_residual_index=outcome.detections_residual_index,
         per_match_cost=outcome.per_match_cost,
         soft_plan=outcome.soft_plan,
-        batch_size=[],
+        batch_size=[],  # pyrefly: ignore[unexpected-keyword]
     )
 
 
@@ -801,7 +801,7 @@ def _remap_ds(
         ),
         per_match_cost=outcome.per_match_cost,
         soft_plan=outcome.soft_plan,
-        batch_size=[],
+        batch_size=[],  # pyrefly: ignore[unexpected-keyword]
     )
 
 

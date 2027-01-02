@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+from typing import TYPE_CHECKING
 
 import torch
 
@@ -18,10 +19,13 @@ from ..identity import (
 from .base import KalmanLinear
 from .update import KalmanUpdate
 
+if TYPE_CHECKING:
+    from shape_extensions import Int, IntVar
+
 __all__ = ["KalmanCentroid2D", "KalmanCentroid3D"]
 
 
-def _cv_f(spatial_dim: int, dt: float) -> torch.Tensor:
+def _cv_f[D: IntVar](spatial_dim: Int[D], dt: float) -> torch.Tensor[[2 * D, 2 * D]]:
     """Build constant-velocity state-transition matrix."""
     d = 2 * spatial_dim
     f = torch.eye(d)
@@ -30,7 +34,7 @@ def _cv_f(spatial_dim: int, dt: float) -> torch.Tensor:
     return f
 
 
-def _cv_h(spatial_dim: int) -> torch.Tensor:
+def _cv_h[D: IntVar](spatial_dim: Int[D]) -> torch.Tensor[[D, 2 * D]]:
     """Build measurement matrix that observes position only."""
     d = 2 * spatial_dim
     h = torch.zeros(spatial_dim, d)
@@ -39,12 +43,12 @@ def _cv_h(spatial_dim: int) -> torch.Tensor:
     return h
 
 
-def _cv_q(spatial_dim: int, q: float) -> torch.Tensor:
+def _cv_q[D: IntVar](spatial_dim: Int[D], q: float) -> torch.Tensor[[2 * D, 2 * D]]:
     """Build isotropic process-noise covariance."""
     return torch.eye(2 * spatial_dim) * q
 
 
-def _cv_r(spatial_dim: int, r: float) -> torch.Tensor:
+def _cv_r[D: IntVar](spatial_dim: Int[D], r: float) -> torch.Tensor[[D, D]]:
     """Build isotropic measurement-noise covariance."""
     return torch.eye(spatial_dim) * r
 

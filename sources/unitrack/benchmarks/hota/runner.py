@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
 import torch
@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     import numpy as np
+    from shape_extensions import Int, IntVar
 
     from unitrack import MultiStream
 
@@ -54,9 +55,9 @@ class BenchmarkRunner:
     def run(
         self,
         *,
-        models: list[ModelAdapter],
+        models: Sequence[ModelAdapter],
         dataset: DatasetAdapter,
-        trackers: dict[str, TrackerFactory] | None = None,
+        trackers: Mapping[str, TrackerFactory] | None = None,
     ) -> list[BenchmarkResult]:
         """
         Score every ``(model, tracker)`` combo on ``dataset``, one result each.
@@ -130,18 +131,18 @@ class BenchmarkRunner:
             seconds=seconds,
         )
 
-    def _predict_panoptic(  # noqa: PLR0913
+    def _predict_panoptic[H: IntVar, W: IntVar](  # noqa: PLR0913
         self,
         *,
         model: ModelAdapter,
-        image: np.ndarray,
+        image: np.ndarray[[H, W, 3], np.dtype[np.uint8]],
         tracker: MultiStream,
         remap: TrackRemap,
         offset: int,
-        height: int,
-        width: int,
+        height: Int[H],
+        width: Int[W],
         frame_idx: int,
-    ) -> np.ndarray:
+    ) -> np.ndarray[[H, W], np.dtype[np.int64]]:
         """Run one frame: predict, score-filter, track, and render a panoptic."""
         pred = model(image)
         keep = pred.scores >= self.min_score

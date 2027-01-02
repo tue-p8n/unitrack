@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
+
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
 
 
 class PanopticMetricRunner:
@@ -25,7 +30,12 @@ class PanopticMetricRunner:
         for m in self._metrics:
             m.on_sequence_start(length)
 
-    def update(self, *, gt_panoptic: np.ndarray, pred_panoptic: np.ndarray) -> None:
+    def update[H: IntVar, W: IntVar](
+        self,
+        *,
+        gt_panoptic: np.ndarray[[H, W], np.dtype[np.int64]],
+        pred_panoptic: np.ndarray[[H, W], np.dtype[np.int64]],
+    ) -> None:
         """Feed one frame's ground-truth and predicted panoptic maps."""
         for m in self._metrics:
             m.update(gt_pan=gt_panoptic, pred_pan=pred_panoptic)

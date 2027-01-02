@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import torch
 from tensordict import tensorclass
+
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
 
 __all__ = ["CostExpression"]
 
@@ -36,21 +41,21 @@ class CostExpression:
 
     """
 
-    matrix: torch.Tensor
-    gate_pair: torch.Tensor | None = None
-    gate_cs: torch.Tensor | None = None
-    gate_ds: torch.Tensor | None = None
-    bias: torch.Tensor | None = None
+    matrix: torch.Tensor[[int, int]]
+    gate_pair: torch.Tensor[[int, int]] | None = None
+    gate_cs: torch.Tensor[[int]] | None = None
+    gate_ds: torch.Tensor[[int]] | None = None
+    bias: torch.Tensor[[int, int]] | None = None
 
     @classmethod
-    def from_matrix(
+    def from_matrix[N: IntVar, M: IntVar](
         cls,
-        matrix: torch.Tensor,
+        matrix: torch.Tensor[[N, M]],
         *,
-        gate_pair: torch.Tensor | None = None,
-        gate_cs: torch.Tensor | None = None,
-        gate_ds: torch.Tensor | None = None,
-        bias: torch.Tensor | None = None,
+        gate_pair: torch.Tensor[[N, M]] | None = None,
+        gate_cs: torch.Tensor[[N]] | None = None,
+        gate_ds: torch.Tensor[[M]] | None = None,
+        bias: torch.Tensor[[N, M]] | None = None,
     ) -> CostExpression:
         """
         Build a :class:`~unitrack.data.CostExpression` from a matrix and optional gates.
@@ -122,7 +127,7 @@ class CostExpression:
             batch_size=[],  # type: ignore[unknown-argument]
         )
 
-    def materialize(self) -> torch.Tensor:
+    def materialize(self) -> torch.Tensor[[int, int]]:
         """
         Return the cost matrix with all attached gates and bias applied.
 

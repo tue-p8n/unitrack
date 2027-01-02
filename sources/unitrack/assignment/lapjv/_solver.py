@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import typing
+from typing import TYPE_CHECKING
 
 import torch
 import torchmatch.assignment as tma
 
-from .._base import Assignment
+from .._base import Assignment, AssignmentResult
+
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
 
 __all__ = [
     "LAPJVS",
@@ -32,9 +36,9 @@ def _solver_dtype(dtype: torch.dtype) -> torch.dtype:
 
 
 @torch.no_grad()
-def lapjvx_assignment(
-    cost: torch.Tensor,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+def lapjvx_assignment[N: IntVar, M: IntVar](
+    cost: torch.Tensor[[N, M]],
+) -> AssignmentResult:
     """
     Solve a single LAP via the rectangular Jonker-Volgenant solver.
 
@@ -77,9 +81,9 @@ def lapjvx_assignment(
 
 
 @torch.no_grad()
-def lapjvs_assignment(
-    cost: torch.Tensor,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+def lapjvs_assignment[N: IntVar](
+    cost: torch.Tensor[[N, N]],
+) -> AssignmentResult:
     """
     Solve a single square LAP via the Jonker-Volgenant solver.
 
@@ -103,8 +107,8 @@ def lapjvs_assignment(
 
 @torch.no_grad()
 def lapjvx_batch_assignment(
-    cost_matrices: list[torch.Tensor],
-) -> list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
+    cost_matrices: list[torch.Tensor[[int, int]]],
+) -> list[AssignmentResult]:
     """
     Solve a batch of LAPs via the rectangular Jonker-Volgenant solver.
 
@@ -125,8 +129,8 @@ def lapjvx_batch_assignment(
 
 @torch.no_grad()
 def lapjvs_batch_assignment(
-    cost_matrices: list[torch.Tensor],
-) -> list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
+    cost_matrices: list[torch.Tensor[[int, int]]],
+) -> list[AssignmentResult]:
     """
     Solve a batch of square LAPs via the Jonker-Volgenant solver.
 
@@ -153,9 +157,9 @@ class LAPJVX(Assignment):
     """
 
     @typing.override
-    def _assign(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def _assign[N: IntVar, M: IntVar](
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> AssignmentResult:
         return lapjvx_assignment(cost_matrix)
 
 
@@ -167,7 +171,7 @@ class LAPJVS(Assignment):
     """
 
     @typing.override
-    def _assign(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        return lapjvs_assignment(cost_matrix)
+    def _assign[N: IntVar, M: IntVar](
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> AssignmentResult:
+        return lapjvx_assignment(cost_matrix)

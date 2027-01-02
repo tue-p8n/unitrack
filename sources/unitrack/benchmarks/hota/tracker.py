@@ -72,7 +72,7 @@ def build_mask_tracker(
         gates.append(ClassGate("category"))
     pipeline = Gated(gate=Sequential(gates), then=inner)
     return unitrack.Tracker(
-        root=pipeline,
+        root=pipeline,  # pyrefly: ignore[bad-argument-type]
         states={
             "mask": State(
                 schema=TensorSpec(shape=(height, width), dtype=torch.bool),
@@ -177,7 +177,7 @@ def build_cosine_tracker(
     )
     pipeline = Gated(gate=ClassGate("category"), then=inner)
     return unitrack.Tracker(
-        root=pipeline,
+        root=pipeline,  # pyrefly: ignore[bad-argument-type]
         states={
             "embedding": _embedding_state(embed_dim),
             "category": _category_state(),
@@ -237,7 +237,7 @@ def build_cascade_tracker(  # noqa: PLR0913
     )
     pipeline = Sequential([hi_stage, lo_stage])
     return unitrack.Tracker(
-        root=pipeline,
+        root=pipeline,  # pyrefly: ignore[bad-argument-type]
         states={
             "embedding": _embedding_state(embed_dim),
             "mask": _mask_state(height, width),
@@ -300,7 +300,7 @@ def build_kalman_tracker(  # noqa: PLR0913
     )
     pipeline = Gated(gate=gate, then=inner)
     return unitrack.Tracker(
-        root=pipeline,
+        root=pipeline,  # pyrefly: ignore[bad-argument-type]
         states={**centroid_states, "category": _category_state()},
         lifecycle=NoLifecycle(),
         visibility=IncludeAll(),
@@ -371,7 +371,7 @@ def build_learned_tracker(
     )
     pipeline = Gated(gate=ClassGate("category"), then=inner)
     return unitrack.Tracker(
-        root=pipeline,
+        root=pipeline,  # pyrefly: ignore[bad-argument-type]
         states={
             "embedding": _embedding_state(
                 embed_dim,

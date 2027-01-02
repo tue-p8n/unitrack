@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
 import numpy as np
 import torch
 from torch import nn
 
 from .types import FramePrediction
+
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
 
 # Mask2Former decoder hidden size for the Cityscapes Swin family.
 EMBED_DIM = 256
@@ -27,14 +31,14 @@ _MODEL_REPOS = {
 }
 
 
-def segments_to_prediction(
-    segmentation: torch.Tensor,
+def segments_to_prediction[H: IntVar, W: IntVar](
+    segmentation: torch.Tensor[[H, W]],
     segments_info: list[dict],
     *,
     thing_ids: Iterable[int],
 ) -> FramePrediction:
     """Convert HF panoptic output into a thing-only ``FramePrediction``."""
-    things = {int(t) for t in thing_ids}
+    things = set(thing_ids)
     masks, cats, scores = [], [], []
     for seg in segments_info:
         label = int(seg["label_id"])
@@ -106,7 +110,9 @@ def extract_segments_with_queries(
     return seg, segs, emb_keep
 
 
-def _mask_centroid(mask: torch.Tensor) -> tuple[float, float]:
+def _mask_centroid[H: IntVar, W: IntVar](
+    mask: torch.Tensor[[H, W]],
+) -> tuple[float, float]:
     """Pixel-mean centroid ``(x, y)`` of a boolean mask (empty -> ``(0, 0)``)."""
     ys, xs = mask.nonzero(as_tuple=True)
     if xs.numel() == 0:
@@ -114,10 +120,10 @@ def _mask_centroid(mask: torch.Tensor) -> tuple[float, float]:
     return float(xs.float().mean()), float(ys.float().mean())
 
 
-def segments_to_prediction_with_features(
-    segmentation: torch.Tensor,
+def segments_to_prediction_with_features[H: IntVar, W: IntVar, K: IntVar, D: IntVar](
+    segmentation: torch.Tensor[[H, W]],
     segments: list[dict],
-    emb_keep: torch.Tensor,
+    emb_keep: torch.Tensor[[K, D]],
     *,
     thing_ids: Iterable[int],
 ) -> FramePrediction:
@@ -126,7 +132,7 @@ def segments_to_prediction_with_features(
 
     Uses the same thing-filter logic as :func:`segments_to_prediction`.
     """
-    things = {int(t) for t in thing_ids}
+    things = set(thing_ids)
     masks, cats, scores, embeds, centroids = [], [], [], [], []
     for seg in segments:
         label = int(seg["label_id"])
@@ -166,7 +172,7 @@ class HFPanopticAdapter:
             raise KeyError(msg)
         self.key = key
         self.repo_id = _MODEL_REPOS[key]
-        self.thing_ids = {int(t) for t in thing_ids}
+        self.thing_ids = set(thing_ids)
         self._model = None
         self._processor = None
         self._device = torch.device("cpu")
@@ -187,7 +193,9 @@ class HFPanopticAdapter:
         )
 
     @torch.inference_mode()
-    def __call__(self, image: np.ndarray) -> FramePrediction:
+    def __call__[H: IntVar, W: IntVar](
+        self, image: np.ndarray[[H, W, 3], np.dtype[np.uint8]]
+    ) -> FramePrediction:
         """Run panoptic inference on one RGB frame and return thing instances."""
         from PIL import Image
 

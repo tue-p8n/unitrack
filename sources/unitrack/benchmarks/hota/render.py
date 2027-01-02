@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 import torch
+
+if TYPE_CHECKING:
+    from shape_extensions import Int, IntVar
 
 
 class TrackRemap:
@@ -24,7 +29,7 @@ class TrackRemap:
     """
 
     def __init__(self, *, offset: int) -> None:
-        self._offset = int(offset)
+        self._offset = offset
         self._map: dict[int, dict[int, int]] = {}
 
     def index_for(self, track_id: int, semantic_class: int) -> int:
@@ -44,16 +49,16 @@ class TrackRemap:
         return idx
 
 
-def render_pred_panoptic(  # noqa: PLR0913
+def render_pred_panoptic[M: IntVar, H: IntVar, W: IntVar](  # noqa: PLR0913
     *,
-    masks: torch.Tensor,
-    categories: torch.Tensor,
-    track_ids: torch.Tensor,
-    height: int,
-    width: int,
+    masks: torch.Tensor[[M, H, W]],
+    categories: torch.Tensor[[M]],
+    track_ids: torch.Tensor[[M]],
+    height: Int[H],
+    width: Int[W],
     offset: int,
     remap: TrackRemap,
-) -> np.ndarray:
+) -> np.ndarray[[H, W], np.dtype[np.int64]]:
     """
     Paint thing instances as ``semantic * offset + dense_instance``.
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+from typing import TYPE_CHECKING
 
 import torch
 from torchvision.ops import box_iou as _tv_box_iou
@@ -12,6 +13,9 @@ from torchvision.ops import generalized_box_iou as _tv_generalized_box_iou
 from unitrack.data import CostExpression, Detections, FrameContext, Tracklets
 
 from .distance import _get_field
+
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
 
 __all__ = ["BoxCIoU", "BoxGIoU", "BoxIoU", "MaskIoU", "box_iou_distance"]
 
@@ -73,7 +77,7 @@ class MaskIoU:
         return CostExpression.from_matrix(1.0 - iou)
 
 
-def _pad_degenerate(boxes: torch.Tensor) -> torch.Tensor:
+def _pad_degenerate[N: IntVar](boxes: torch.Tensor[[N, 4]]) -> torch.Tensor[[N, 4]]:
     """
     Inflate zero-width/zero-height boxes by one pixel so IoU is well-defined.
 
@@ -92,7 +96,9 @@ def _pad_degenerate(boxes: torch.Tensor) -> torch.Tensor:
     return boxes
 
 
-def box_iou_distance(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+def box_iou_distance[N: IntVar, M: IntVar](
+    a: torch.Tensor[[N, 4]], b: torch.Tensor[[M, 4]]
+) -> torch.Tensor[[N, M]]:
     """
     ``1 - IoU`` between the ``xyxy`` boxes of ``a`` and ``b``.
 

@@ -20,7 +20,7 @@ __all__ = [
     "walk_swap_states",
 ]
 
-_Factory = typing.Callable[[object], object]
+_Factory = typing.Callable[[typing.Any], object]
 
 
 @dataclasses.dataclass(slots=True)
@@ -39,7 +39,9 @@ class SoftRegistry:
         default_factory=dict,
     )
 
-    def register(self, hard_cls: type, factory: _Factory) -> None:
+    def register[T](
+        self, hard_cls: type[T], factory: typing.Callable[[T], object]
+    ) -> None:
         """
         Register a factory for the given hard-node class.
 
@@ -156,7 +158,7 @@ def default_soft_registry(
     return reg
 
 
-def _recurse(root: object, registry: SoftRegistry) -> object:  # noqa: PLR0911
+def _recurse(root: typing.Any, registry: SoftRegistry) -> object:  # noqa: PLR0911
     """Apply structural recursion to a node that was NOT itself swapped."""
     if hasattr(root, "children"):
         new_children = [walk_swap(c, registry) for c in root.children]

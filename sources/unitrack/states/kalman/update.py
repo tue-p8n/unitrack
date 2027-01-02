@@ -4,24 +4,28 @@ from __future__ import annotations
 
 import dataclasses
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import torch
 
 from unitrack.data import Detections, FrameContext, MatchOutcome, Tracklets
 from unitrack.states.kalman.project import solve_psd
 
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
+
 __all__ = ["KalmanUpdate", "kalman_update"]
 
 
-def kalman_update(  # noqa: PLR0913
-    x: torch.Tensor,
-    p: torch.Tensor,
-    z: torch.Tensor,
-    h: torch.Tensor,
-    r: torch.Tensor,
+def kalman_update[K: IntVar, D: IntVar, M: IntVar](  # noqa: PLR0913
+    x: torch.Tensor[[K, D]],
+    p: torch.Tensor[[K, D, D]],
+    z: torch.Tensor[[K, M]],
+    h: torch.Tensor[[M, D]],
+    r: torch.Tensor[[M, M]],
     *,
     solve: Callable[[torch.Tensor, torch.Tensor], torch.Tensor] = torch.linalg.solve,
-) -> tuple[torch.Tensor, torch.Tensor]:
+) -> tuple[torch.Tensor[[K, D]], torch.Tensor[[K, D, D]]]:
     """
     Apply the Kalman measurement update to a batch of states.
 
@@ -112,8 +116,8 @@ class KalmanUpdate:
 
     field: str
     cov_field: str
-    H: torch.Tensor
-    R: torch.Tensor
+    H: torch.Tensor[[int, int]]
+    R: torch.Tensor[[int, int]]
 
     def __post_init__(self) -> None:
         """Reject mismatched H/R dtypes that would silently down-cast."""

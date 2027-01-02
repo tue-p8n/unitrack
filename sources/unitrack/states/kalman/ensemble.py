@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import dataclasses
 import math
+from typing import TYPE_CHECKING
 
 import torch
 
@@ -38,6 +39,9 @@ from unitrack.data import (
 from ..base import State
 from ..identity import FromDetectionField, NoopObservation, NoopProcess
 
+if TYPE_CHECKING:
+    from shape_extensions import IntTuple, IntVar
+
 __all__ = [
     "EnsembleInitializer",
     "EnsembleProcess",
@@ -46,7 +50,9 @@ __all__ = [
 ]
 
 
-def _symmetric_sqrt(mat: torch.Tensor) -> torch.Tensor:
+def _symmetric_sqrt[Bs: IntTuple, E: IntVar](
+    mat: torch.Tensor[[*Bs, E, E]],
+) -> torch.Tensor[[*Bs, E, E]]:
     """Return the symmetric matrix square root of a batch of SPD matrices."""
     vals, vecs = torch.linalg.eigh(mat)
     sqrt_vals = vals.clamp_min(0.0).sqrt()

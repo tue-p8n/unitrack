@@ -32,11 +32,17 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import torch
+import torch.compiler
 import torchmatch.assignment  # noqa: F401  (registers ``torch.ops.assignment``)
 
-from ._base import Assignment
+from ._base import Assignment, AssignmentResult
+
+if TYPE_CHECKING:
+    import torch._ops
+    from shape_extensions import IntVar
 
 __all__ = ["CostLimited", "cost_limited_matching"]
 
@@ -63,12 +69,12 @@ def _branch(
     return true_fn(*operands) if bool(pred) else false_fn(*operands)
 
 
-def _solve_reduced(
+def _solve_reduced[N: IntVar, M: IntVar](
     op: torch._ops.OpOverloadPacket,
-    cost: torch.Tensor,
-    allowed: torch.Tensor,
+    cost: torch.Tensor[[N, M]],
+    allowed: torch.Tensor[[N, M]],
     max_cost: float,
-) -> torch.Tensor:
+) -> torch.Tensor[[N]]:
     """
     Solve the allowed rows and columns of ``cost`` with ``op``.
 
@@ -104,7 +110,9 @@ def _solve_reduced(
     return out.index_put((rows,), torch.where(keep, cols[col], -1))
 
 
-def cost_limited_matching(cost: torch.Tensor, max_cost: float) -> torch.Tensor:
+def cost_limited_matching[N: IntVar, M: IntVar](
+    cost: torch.Tensor[[N, M]], max_cost: float
+) -> torch.Tensor[[N]]:
     """
     Match the rows of ``cost`` to its columns with a cost limit.
 
@@ -173,9 +181,9 @@ class CostLimited(Assignment):
 
     """
 
-    def forward(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def forward[N: IntVar, M: IntVar](
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> AssignmentResult:
         if min(cost_matrix.shape) == 0:
             return self._no_match(cost_matrix)
         device = cost_matrix.device
@@ -190,7 +198,7 @@ class CostLimited(Assignment):
             torch.nonzero(~col_used).flatten().to(device),
         )
 
-    def _assign(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def _assign[N: IntVar, M: IntVar](
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> AssignmentResult:
         return self.forward(cost_matrix)

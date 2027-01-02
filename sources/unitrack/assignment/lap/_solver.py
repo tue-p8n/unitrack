@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import enum
 import typing
+from typing import TYPE_CHECKING
 
 import torch
 import torchmatch.assignment as tma
 
-from .._base import Assignment
+from .._base import Assignment, AssignmentResult
+
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
 
 __all__ = ["LAP", "Backend", "lap_assignment", "lap_batch_assignment"]
 
@@ -75,18 +79,18 @@ class LAP(Assignment):
         self.backend = Backend(backend)
 
     @typing.override
-    def _assign(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def _assign[N: IntVar, M: IntVar](
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> AssignmentResult:
         return lap_assignment(cost_matrix, backend=self.backend)
 
 
 @torch.no_grad()
-def lap_assignment(
-    cost_matrix: torch.Tensor,
+def lap_assignment[N: IntVar, M: IntVar](
+    cost_matrix: torch.Tensor[[N, M]],
     *,
     backend: Backend | str = Backend.CLASSICAL,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+) -> AssignmentResult:
     """
     Solve the linear assignment problem via a torchmatch CUDA solver.
 
@@ -152,8 +156,8 @@ def lap_assignment(
 
 @torch.no_grad()
 def lap_batch_assignment(
-    cost_matrices: list[torch.Tensor],
-) -> list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
+    cost_matrices: list[torch.Tensor[[int, int]]],
+) -> list[AssignmentResult]:
     """
     Solve a batch of linear assignment problems via torchmatch CUDA solvers.
 

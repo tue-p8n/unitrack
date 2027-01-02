@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import torch
+
+if TYPE_CHECKING:
+    from shape_extensions import Int, IntTuple, IntVar
 
 __all__ = ["mahalanobis_d2", "project_to_measurement", "solve_psd"]
 
 
-def project_to_measurement(
-    mean: torch.Tensor,
-    cov: torch.Tensor,
-    d_meas: int,
-) -> tuple[torch.Tensor, torch.Tensor]:
+def project_to_measurement[Bs: IntTuple, D: IntVar, Dm: IntVar](
+    mean: torch.Tensor[[*Bs, D]],
+    cov: torch.Tensor[[*Bs, D, D]],
+    d_meas: Int[Dm],
+) -> tuple[torch.Tensor[[*Bs, Dm]], torch.Tensor[[*Bs, Dm, Dm]]]:
     """
     Truncate a Kalman state and covariance to the measurement subspace.
 
@@ -44,7 +49,7 @@ def project_to_measurement(
 
     """
     if mean.shape[-1] == d_meas:
-        return mean, cov
+        return mean, cov  # pyrefly: ignore[bad-return]  # D == Dm checked above
     if mean.shape[-1] < d_meas:
         msg = (
             f"project_to_measurement: state dim {mean.shape[-1]} is smaller than "
@@ -54,7 +59,12 @@ def project_to_measurement(
     return mean[..., :d_meas], cov[..., :d_meas, :d_meas]
 
 
-def solve_psd(cov: torch.Tensor, rhs: torch.Tensor, *, label: str) -> torch.Tensor:
+def solve_psd[Bs: IntTuple, D: IntVar, K: IntVar](
+    cov: torch.Tensor[[*Bs, D, D]],
+    rhs: torch.Tensor[[*Bs, D, K]],
+    *,
+    label: str,
+) -> torch.Tensor[[*Bs, D, K]]:
     """
     Solve ``cov @ x = rhs`` for a (batch of) PSD covariance(s).
 
@@ -95,13 +105,13 @@ def solve_psd(cov: torch.Tensor, rhs: torch.Tensor, *, label: str) -> torch.Tens
     return out
 
 
-def mahalanobis_d2(
-    cs_field: torch.Tensor,
-    cs_cov: torch.Tensor,
-    ds_field: torch.Tensor,
+def mahalanobis_d2[N: IntVar, M: IntVar, D: IntVar, Dm: IntVar](
+    cs_field: torch.Tensor[[N, D]],
+    cs_cov: torch.Tensor[[N, D, D]],
+    ds_field: torch.Tensor[[M, Dm]],
     *,
     label: str,
-) -> torch.Tensor:
+) -> torch.Tensor[[N, M]]:
     r"""
     Pairwise Mahalanobis chi-squared over a measurement subspace.
 

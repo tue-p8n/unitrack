@@ -1,12 +1,18 @@
 """Jonker-Volgenant LAP solver wrapping the rectangular LAPJV backend."""
 
+from __future__ import annotations
+
 import typing
+from typing import TYPE_CHECKING
 
 import torch
 import torch.fx
 
-from ._base import Assignment
+from ._base import Assignment, AssignmentResult
 from .lapjv._solver import lapjvx_assignment
+
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
 
 __all__ = ["Jonker", "jonker_volgenant_assignment"]
 
@@ -20,15 +26,15 @@ class Jonker(Assignment):
     """
 
     @typing.override
-    def _assign(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def _assign[N: IntVar, M: IntVar](
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> AssignmentResult:
         return lapjvx_assignment(cost_matrix)
 
 
-def jonker_volgenant_assignment(
-    cost_matrix: torch.Tensor, threshold: float
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+def jonker_volgenant_assignment[N: IntVar, M: IntVar](
+    cost_matrix: torch.Tensor[[N, M]], threshold: float
+) -> AssignmentResult:
     """
     Solve a LAP via the Jonker-Volgenant algorithm with a cost threshold.
 

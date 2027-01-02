@@ -31,11 +31,11 @@ class FramePrediction:
 
     """
 
-    masks: torch.Tensor
-    categories: torch.Tensor
-    scores: torch.Tensor
-    embeddings: torch.Tensor | None = None
-    centroids: torch.Tensor | None = None
+    masks: torch.Tensor[[int, int, int]]
+    categories: torch.Tensor[[int]]
+    scores: torch.Tensor[[int]]
+    embeddings: torch.Tensor[[int, int]] | None = None
+    centroids: torch.Tensor[[int, 2]] | None = None
 
     def __post_init__(self) -> None:
         """Validate that masks/categories/scores agree on row count and rank."""
@@ -85,7 +85,12 @@ class SequenceSample:
 
     sequence_id: str
     length: int
-    frames: Iterator[tuple[np.ndarray, np.ndarray]]
+    frames: Iterator[
+        tuple[
+            np.ndarray[[int, int, 3], np.dtype[np.uint8]],
+            np.ndarray[[int, int], np.dtype[np.int64]],
+        ]
+    ]
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

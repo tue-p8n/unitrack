@@ -40,11 +40,11 @@ class MatchOutcome:
 
     """
 
-    matched_pairs: torch.Tensor
-    tracklets_residual_index: torch.Tensor
-    detections_residual_index: torch.Tensor
-    per_match_cost: torch.Tensor
-    soft_plan: torch.Tensor | None = None
+    matched_pairs: torch.Tensor[[int, 2]]
+    tracklets_residual_index: torch.Tensor[[int]]
+    detections_residual_index: torch.Tensor[[int]]
+    per_match_cost: torch.Tensor[[int]]
+    soft_plan: torch.Tensor[[int, int]] | None = None
 
     @classmethod
     def empty(cls, *, device: torch.types.Device | None = None) -> MatchOutcome:

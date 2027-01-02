@@ -1,10 +1,20 @@
 from __future__ import annotations
 
 from abc import abstractmethod
+from typing import TYPE_CHECKING
 
 import torch
 
-__all__ = ["Assignment"]
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
+
+type AssignmentResult = tuple[
+    torch.Tensor[[int, 2]],
+    torch.Tensor[[int]],
+    torch.Tensor[[int]],
+]
+
+__all__ = ["Assignment", "AssignmentResult"]
 
 
 class Assignment(torch.nn.Module):
@@ -33,9 +43,9 @@ class Assignment(torch.nn.Module):
         self.threshold = threshold
 
     @torch.jit.script_if_tracing
-    def forward(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def forward[N: IntVar, M: IntVar](  # pyrefly: ignore[bad-override]
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> AssignmentResult:
         """
         Solve the cost matrix.
 
@@ -87,9 +97,9 @@ class Assignment(torch.nn.Module):
         return self._assign(cost_matrix)
 
     @staticmethod
-    def _no_match(
-        cost_matrix: torch.Tensor,
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def _no_match[N: IntVar, M: IntVar](
+        cost_matrix: torch.Tensor[[N, M]],
+    ) -> AssignmentResult:
         cs_num, ds_num = cost_matrix.shape
         device = cost_matrix.device
         return (
@@ -99,7 +109,7 @@ class Assignment(torch.nn.Module):
         )
 
     @abstractmethod
-    def _assign(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def _assign[N: IntVar, M: IntVar](
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> AssignmentResult:
         raise NotImplementedError

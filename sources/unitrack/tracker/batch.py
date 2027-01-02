@@ -333,7 +333,7 @@ class BatchTracker:
             raise TypeError(msg)
         snapshots_stacked = td_stack([mem.snapshot for mem in self._memories], dim=0)
         detections_stacked = td_stack(detections_per_slot, dim=0)
-        ctx_stacked = td_stack(ctx_per_slot, dim=0)
+        ctx_stacked = td_stack(ctx_per_slot, dim=0)  # pyrefly: ignore[bad-specialization]
         tracker = self.tracker
 
         def _per_slot(snap: Tracklets, det: Detections, c: FrameContext):

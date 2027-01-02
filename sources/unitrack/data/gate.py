@@ -12,125 +12,6 @@ from .cost import CostExpression
 __all__ = ["Gate"]
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
-class _PerPair:
-    """
-    Per-pair feasibility gate.
-
-    Attributes
-    ----------
-    mask : torch.Tensor
-        Bool ``(N, M)`` mask. ``True`` is allowed.
-    kind : str
-        Discriminator literal ``"per_pair"``.
-
-    """
-
-    mask: torch.Tensor
-    kind: typing.Literal["per_pair"] = "per_pair"
-
-    def apply(self, expr: CostExpression) -> CostExpression:
-        """Attach the mask to ``expr.gate_pair`` (AND-combined if already set)."""
-        new_pair = self.mask if expr.gate_pair is None else expr.gate_pair & self.mask
-        return CostExpression.from_matrix(
-            expr.matrix,
-            gate_pair=new_pair,
-            gate_cs=expr.gate_cs,
-            gate_ds=expr.gate_ds,
-            bias=expr.bias,
-        )
-
-
-@dataclasses.dataclass(frozen=True, slots=True)
-class _PerCs:
-    """
-    Per-tracklet feasibility gate.
-
-    Attributes
-    ----------
-    mask : torch.Tensor
-        Bool ``(N,)`` mask. ``True`` keeps the tracklet row.
-    kind : str
-        Discriminator literal ``"per_cs"``.
-
-    """
-
-    mask: torch.Tensor
-    kind: typing.Literal["per_cs"] = "per_cs"
-
-    def apply(self, expr: CostExpression) -> CostExpression:
-        """Attach the mask to ``expr.gate_cs`` (AND-combined if already set)."""
-        new_cs = self.mask if expr.gate_cs is None else expr.gate_cs & self.mask
-        return CostExpression.from_matrix(
-            expr.matrix,
-            gate_pair=expr.gate_pair,
-            gate_cs=new_cs,
-            gate_ds=expr.gate_ds,
-            bias=expr.bias,
-        )
-
-
-@dataclasses.dataclass(frozen=True, slots=True)
-class _PerDs:
-    """
-    Per-detection feasibility gate.
-
-    Attributes
-    ----------
-    mask : torch.Tensor
-        Bool ``(M,)`` mask. ``True`` keeps the detection column.
-    kind : str
-        Discriminator literal ``"per_ds"``.
-
-    """
-
-    mask: torch.Tensor
-    kind: typing.Literal["per_ds"] = "per_ds"
-
-    def apply(self, expr: CostExpression) -> CostExpression:
-        """Attach the mask to ``expr.gate_ds`` (AND-combined if already set)."""
-        new_ds = self.mask if expr.gate_ds is None else expr.gate_ds & self.mask
-        return CostExpression.from_matrix(
-            expr.matrix,
-            gate_pair=expr.gate_pair,
-            gate_cs=expr.gate_cs,
-            gate_ds=new_ds,
-            bias=expr.bias,
-        )
-
-
-@dataclasses.dataclass(frozen=True, slots=True)
-class _CostBias:
-    """
-    Additive cost-bias gate.
-
-    Attributes
-    ----------
-    matrix : torch.Tensor
-        Float ``(N, M)`` bias to add at materialisation.
-    kind : str
-        Discriminator literal ``"cost_bias"``.
-
-    """
-
-    matrix: torch.Tensor
-    kind: typing.Literal["cost_bias"] = "cost_bias"
-
-    def apply(self, expr: CostExpression) -> CostExpression:
-        """Add ``matrix`` to ``expr.bias`` (sum-combined if already set)."""
-        new_bias = self.matrix if expr.bias is None else expr.bias + self.matrix
-        return CostExpression.from_matrix(
-            expr.matrix,
-            gate_pair=expr.gate_pair,
-            gate_cs=expr.gate_cs,
-            gate_ds=expr.gate_ds,
-            bias=new_bias,
-        )
-
-
-_GateAny = typing.Union["_PerPair", "_PerCs", "_PerDs", "_CostBias", "_PairAndBias"]
-
-
 class Gate:
     """
     Algebraic gate closed under conjunction via :meth:`~unitrack.data.Gate.combine`.
@@ -139,10 +20,10 @@ class Gate:
     spelling is ``Gate.PerPair(...)``, ``Gate.CostBias(...)``, and so on.
     """
 
-    PerPair = _PerPair
-    PerCs = _PerCs
-    PerDs = _PerDs
-    CostBias = _CostBias
+    PerPair: typing.ClassVar[type[_PerPair]]
+    PerCs: typing.ClassVar[type[_PerCs]]
+    PerDs: typing.ClassVar[type[_PerDs]]
+    CostBias: typing.ClassVar[type[_CostBias]]
 
     @staticmethod
     def combine(a: _GateAny, b: _GateAny) -> _GateAny:
@@ -200,6 +81,130 @@ class Gate:
             )
             raise RuntimeError(msg)
         return _PerPair(mask=mask)
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _PerPair(Gate):
+    """
+    Per-pair feasibility gate.
+
+    Attributes
+    ----------
+    mask : torch.Tensor
+        Bool ``(N, M)`` mask. ``True`` is allowed.
+    kind : str
+        Discriminator literal ``"per_pair"``.
+
+    """
+
+    mask: torch.Tensor[[int, int]]
+    kind: typing.Literal["per_pair"] = "per_pair"
+
+    def apply(self, expr: CostExpression) -> CostExpression:
+        """Attach the mask to ``expr.gate_pair`` (AND-combined if already set)."""
+        new_pair = self.mask if expr.gate_pair is None else expr.gate_pair & self.mask
+        return CostExpression.from_matrix(
+            expr.matrix,
+            gate_pair=new_pair,
+            gate_cs=expr.gate_cs,
+            gate_ds=expr.gate_ds,
+            bias=expr.bias,
+        )
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _PerCs(Gate):
+    """
+    Per-tracklet feasibility gate.
+
+    Attributes
+    ----------
+    mask : torch.Tensor
+        Bool ``(N,)`` mask. ``True`` keeps the tracklet row.
+    kind : str
+        Discriminator literal ``"per_cs"``.
+
+    """
+
+    mask: torch.Tensor[[int]]
+    kind: typing.Literal["per_cs"] = "per_cs"
+
+    def apply(self, expr: CostExpression) -> CostExpression:
+        """Attach the mask to ``expr.gate_cs`` (AND-combined if already set)."""
+        new_cs = self.mask if expr.gate_cs is None else expr.gate_cs & self.mask
+        return CostExpression.from_matrix(
+            expr.matrix,
+            gate_pair=expr.gate_pair,
+            gate_cs=new_cs,
+            gate_ds=expr.gate_ds,
+            bias=expr.bias,
+        )
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _PerDs(Gate):
+    """
+    Per-detection feasibility gate.
+
+    Attributes
+    ----------
+    mask : torch.Tensor
+        Bool ``(M,)`` mask. ``True`` keeps the detection column.
+    kind : str
+        Discriminator literal ``"per_ds"``.
+
+    """
+
+    mask: torch.Tensor[[int]]
+    kind: typing.Literal["per_ds"] = "per_ds"
+
+    def apply(self, expr: CostExpression) -> CostExpression:
+        """Attach the mask to ``expr.gate_ds`` (AND-combined if already set)."""
+        new_ds = self.mask if expr.gate_ds is None else expr.gate_ds & self.mask
+        return CostExpression.from_matrix(
+            expr.matrix,
+            gate_pair=expr.gate_pair,
+            gate_cs=expr.gate_cs,
+            gate_ds=new_ds,
+            bias=expr.bias,
+        )
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _CostBias(Gate):
+    """
+    Additive cost-bias gate.
+
+    Attributes
+    ----------
+    matrix : torch.Tensor
+        Float ``(N, M)`` bias to add at materialisation.
+    kind : str
+        Discriminator literal ``"cost_bias"``.
+
+    """
+
+    matrix: torch.Tensor[[int, int]]
+    kind: typing.Literal["cost_bias"] = "cost_bias"
+
+    def apply(self, expr: CostExpression) -> CostExpression:
+        """Add ``matrix`` to ``expr.bias`` (sum-combined if already set)."""
+        new_bias = self.matrix if expr.bias is None else expr.bias + self.matrix
+        return CostExpression.from_matrix(
+            expr.matrix,
+            gate_pair=expr.gate_pair,
+            gate_cs=expr.gate_cs,
+            gate_ds=expr.gate_ds,
+            bias=new_bias,
+        )
+
+
+_GateAny = typing.Union["_PerPair", "_PerCs", "_PerDs", "_CostBias", "_PairAndBias"]
+
+Gate.PerPair = _PerPair
+Gate.PerCs = _PerCs
+Gate.PerDs = _PerDs
+Gate.CostBias = _CostBias
 
 
 def _and_or_promote(
@@ -274,7 +279,7 @@ def _to_pair_mask(g: _GateAny) -> torch.Tensor | None:
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class _PairAndBias:
+class _PairAndBias(Gate):
     """
     Joint mask-and-bias gate produced by mixed-kind combination.
 
@@ -293,8 +298,8 @@ class _PairAndBias:
 
     """
 
-    mask: torch.Tensor
-    bias_matrix: torch.Tensor
+    mask: torch.Tensor[[int, int]]
+    bias_matrix: torch.Tensor[[int, int]]
     kind: typing.Literal["pair_and_bias"] = "pair_and_bias"
 
     def apply(self, expr: CostExpression) -> CostExpression:

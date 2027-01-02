@@ -18,12 +18,16 @@ from __future__ import annotations
 
 import enum
 import typing
+from typing import TYPE_CHECKING
 
 import torch
 
-from ._base import Assignment
+from ._base import Assignment, AssignmentResult
 from .lap import lap_assignment, lap_batch_assignment
 from .lapjv import lapjvx_assignment, lapjvx_batch_assignment
+
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
 
 __all__ = ["AutoLAP", "Prefer", "auto_assignment", "auto_batch_assignment"]
 
@@ -53,11 +57,11 @@ def _require_cuda(prefer: Prefer) -> None:
 
 
 @torch.no_grad()
-def auto_assignment(
-    cost: torch.Tensor,
+def auto_assignment[N: IntVar, M: IntVar](
+    cost: torch.Tensor[[N, M]],
     *,
     prefer: Prefer | str = Prefer.AUTO,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+) -> AssignmentResult:
     """
     Solve a single LAP via the empirically-fastest backend.
 
@@ -95,10 +99,10 @@ def auto_assignment(
 
 @torch.no_grad()
 def auto_batch_assignment(
-    cost_matrices: list[torch.Tensor],
+    cost_matrices: list[torch.Tensor[[int, int]]],
     *,
     prefer: Prefer | str = Prefer.AUTO,
-) -> list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
+) -> list[AssignmentResult]:
     """
     Solve a batch of LAPs via the empirically-fastest backend.
 
@@ -157,7 +161,7 @@ class AutoLAP(Assignment):
         self.prefer = Prefer(prefer)
 
     @typing.override
-    def _assign(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def _assign[N: IntVar, M: IntVar](
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> AssignmentResult:
         return auto_assignment(cost_matrix, prefer=self.prefer)

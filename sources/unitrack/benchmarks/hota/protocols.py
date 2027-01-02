@@ -11,6 +11,8 @@ import torch
 from .types import FramePrediction, SequenceSample
 
 if TYPE_CHECKING:
+    from shape_extensions import IntVar
+
     from unitrack import MultiStream
 
 
@@ -24,7 +26,9 @@ class ModelAdapter(Protocol):
         """Materialize weights/processor on ``device`` (call once before use)."""
         ...
 
-    def __call__(self, image: np.ndarray) -> FramePrediction:
+    def __call__[H: IntVar, W: IntVar](
+        self, image: np.ndarray[[H, W, 3], np.dtype[np.uint8]]
+    ) -> FramePrediction:
         """Run inference on a single ``(H, W, 3)`` uint8 RGB frame."""
         ...
 
@@ -46,6 +50,6 @@ class DatasetAdapter(Protocol):
 class TrackerFactory(Protocol):
     """A factory returning a fresh ``unitrack.MultiStream`` for one sequence."""
 
-    def __call__(self, height: int, width: int) -> MultiStream:
+    def __call__(self, height: int, width: int, /) -> MultiStream:
         """Build a fresh tracker sized to a sequence's frame resolution."""
         ...

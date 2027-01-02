@@ -7,7 +7,7 @@ name = "unitrack"
 description = "PyTorch library for multi-object tracking (MOT) and data association."
 readme = "README.md"
 version = "2.0.2"
-requires-python = ">=3.13, <3.14"
+requires-python = ">=3.12"
 keywords = [
   "computer vision",
   "multi-object tracking",
@@ -30,6 +30,7 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Operating System :: OS Independent",
 ]
 
@@ -81,7 +82,9 @@ dev = [
   "pytest-xdist>=3.8.0",
   "ruff>=0.9.0",
   "ipdb>=0.13.13",
-  "pyright>=1.1.400",
+  "pyrefly>=1.5.3",
+  "pyrefly-numpy-stubs>=1.5.3",
+  "pyrefly-torch-stubs>=1.5.3",
   "pytest-timeout>=2.4.0",
 ]
 notebooks = [
@@ -96,7 +99,7 @@ notebooks = [
 examples = ["optuna"]
 
 [tool.ruff]
-target-version = 'py313'
+target-version = 'py312'
 line-length = 88
 # Tutorial/demo notebooks favour pedagogical clarity and a compact, hand-tuned
 # layout over library-grade rigor; ruff's formatter fights that (expanding
@@ -189,3 +192,40 @@ namespace = true
 
 [tool.pytest.ini_options]
 timeout = 10
+
+[tool.pyrefly]
+python-version = "3.12"
+project-includes = [
+  "sources",
+  "tests",
+  "examples",
+  "docs/5.notebooks/tutorials/_build.py",
+  "docs/5.notebooks/embedding_filters/_build.py",
+]
+project-excludes = [
+  ".venv",
+  ".uv_cache",
+  "**/__pycache__",
+]
+search-path = ["sources"]
+replace-imports-with-any = [
+  "evaluators",
+  "evaluators.*",
+  "lap",
+  "lmdb",
+  "safetensors",
+  "safetensors.*",
+  "transformers",
+  "transformers.*",
+]
+
+# tensordict's @tensorclass / TensorDict.__getattr__ pattern fools static
+# checkers in tests and examples; keep strict checking on `sources/` while
+# silencing the dynamic-attribute noise in test/example suites.
+[[tool.pyrefly.sub-config]]
+matches = "tests/**"
+errors = { missing-attribute = false, unexpected-keyword = false, bad-argument-type = false, unbound-name = false, unsupported-operation = false, bad-return = false, unsafe-overlap = false }
+
+[[tool.pyrefly.sub-config]]
+matches = "examples/**"
+errors = { bad-argument-type = false }

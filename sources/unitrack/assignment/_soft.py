@@ -11,13 +11,17 @@ matrix; the hard-match extraction step is not.
 from __future__ import annotations
 
 import typing
+from typing import TYPE_CHECKING
 
 import torch
 import torch.fx
 import torchmatch.transport.matrix as _tmt
 
-from ._base import Assignment
+from ._base import Assignment, AssignmentResult
 from ._hungarian import hungarian_assignment
+
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
 
 __all__ = ["SoftAssignment", "sinkhorn_log_plan", "soft_assignment"]
 
@@ -72,16 +76,21 @@ class SoftAssignment(Assignment):
         self.num_iter = num_iter
 
     @typing.override
-    def _assign(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def _assign[N: IntVar, M: IntVar](
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> AssignmentResult:
         return soft_assignment(
             cost_matrix, epsilon=self.epsilon, num_iter=self.num_iter
         )
 
-    def solve_with_plan(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    def solve_with_plan[N: IntVar, M: IntVar](
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> tuple[
+        torch.Tensor[[int, 2]],
+        torch.Tensor[[int]],
+        torch.Tensor[[int]],
+        torch.Tensor[[N, M]],
+    ]:
         """
         Solve and return matches together with the Sinkhorn log-plan.
 
@@ -137,13 +146,13 @@ class SoftAssignment(Assignment):
         return matches, unmatched_rows, unmatched_cols, log_plan
 
 
-def sinkhorn_log_plan(
-    cost_matrix: torch.Tensor,
+def sinkhorn_log_plan[N: IntVar, M: IntVar](
+    cost_matrix: torch.Tensor[[N, M]],
     epsilon: float = DEFAULT_EPSILON,
     num_iter: int = DEFAULT_NUM_ITER,
-    row_marginal: torch.Tensor | None = None,
-    col_marginal: torch.Tensor | None = None,
-) -> torch.Tensor:
+    row_marginal: torch.Tensor[[N]] | None = None,
+    col_marginal: torch.Tensor[[M]] | None = None,
+) -> torch.Tensor[[N, M]]:
     r"""
     Compute a log-domain Sinkhorn transport plan for a cost matrix.
 
@@ -199,11 +208,11 @@ def sinkhorn_log_plan(
     )
 
 
-def soft_assignment(
-    cost_matrix: torch.Tensor,
+def soft_assignment[N: IntVar, M: IntVar](
+    cost_matrix: torch.Tensor[[N, M]],
     epsilon: float = DEFAULT_EPSILON,
     num_iter: int = DEFAULT_NUM_ITER,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+) -> AssignmentResult:
     """
     Derive a discrete assignment from a Sinkhorn transport plan.
 

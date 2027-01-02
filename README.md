@@ -19,7 +19,7 @@ without separate code paths.
 
 ## Installation
 
-- `python >= 3.13, < 3.14`
+- `python >= 3.12`
 - `torch >= 2.7`
 
 ```bash

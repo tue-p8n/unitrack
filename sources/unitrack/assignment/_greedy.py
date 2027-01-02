@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import torch
 import torch.fx
 import torchmatch.assignment as _tma
 
-from ._base import Assignment
+from ._base import Assignment, AssignmentResult
+
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
 
 __all__ = ["Greedy", "greedy_assignment"]
 
@@ -27,16 +32,16 @@ class Greedy(Assignment):
     dtypes.
     """
 
-    def _assign(
-        self, cost_matrix: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def _assign[N: IntVar, M: IntVar](
+        self, cost_matrix: torch.Tensor[[N, M]]
+    ) -> AssignmentResult:
         return greedy_assignment(cost_matrix)
 
 
 @torch.no_grad()
-def greedy_assignment(
-    cost_matrix: torch.Tensor,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+def greedy_assignment[N: IntVar, M: IntVar](
+    cost_matrix: torch.Tensor[[N, M]],
+) -> AssignmentResult:
     """
     Assign rows to columns by repeatedly picking the cheapest free pair.
 

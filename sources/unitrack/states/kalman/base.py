@@ -3,17 +3,24 @@
 from __future__ import annotations
 
 import dataclasses
+from typing import TYPE_CHECKING
 
 import torch
 
 from unitrack.data import FrameContext, Tracklets
 
+if TYPE_CHECKING:
+    from shape_extensions import IntVar
+
 __all__ = ["KalmanLinear", "kalman_predict"]
 
 
-def kalman_predict(
-    mean: torch.Tensor, cov: torch.Tensor, f: torch.Tensor, q: torch.Tensor
-) -> tuple[torch.Tensor, torch.Tensor]:
+def kalman_predict[N: IntVar, D: IntVar](
+    mean: torch.Tensor[[N, D]],
+    cov: torch.Tensor[[N, D, D]],
+    f: torch.Tensor[[D, D]],
+    q: torch.Tensor[[D, D]],
+) -> tuple[torch.Tensor[[N, D]], torch.Tensor[[N, D, D]]]:
     """
     Advance a batch of linear-Gaussian states by one predict step.
 
@@ -93,10 +100,10 @@ class KalmanLinear:
     """
 
     field: str
-    F: torch.Tensor  # (D, D)
-    H: torch.Tensor  # (M, D)  — measurement matrix (used by Update)
-    Q: torch.Tensor  # (D, D)  — process noise (per unit time when dt_scale_q=True)
-    R: torch.Tensor  # (M, M)  — measurement noise (used by Update)
+    F: torch.Tensor[[int, int]]  # (D, D)
+    H: torch.Tensor[[int, int]]  # (M, D) measurement matrix (used by Update)
+    Q: torch.Tensor[[int, int]]  # (D, D) process noise (per unit time if dt_scale_q)
+    R: torch.Tensor[[int, int]]  # (M, M) measurement noise (used by Update)
     dt_scale_q: bool = True
 
     def __post_init__(self) -> None:

@@ -27,6 +27,7 @@ from __future__ import annotations
 import dataclasses
 import math
 from collections.abc import Callable, Mapping, Sequence
+from typing import TYPE_CHECKING
 
 import torch
 
@@ -35,6 +36,9 @@ from unitrack.data import TensorSpec
 from unitrack.lifecycle import StandardLifecycle, TrackletStatus, standard_transitions
 from unitrack.states.kalman import KalmanBBox, kalman_predict, kalman_update
 from unitrack.states.kalman.bbox import _model_f, _model_h
+
+if TYPE_CHECKING:
+    from shape_extensions import IntTuple, IntVar
 
 __all__ = ["StaticStage", "StaticTracker"]
 
@@ -75,7 +79,9 @@ class StaticStage:
     max_cost: float = math.inf
 
 
-def _checked_solve(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+def _checked_solve[Bs: IntTuple, D: IntVar, K: IntVar](
+    a: torch.Tensor[[*Bs, D, D]], b: torch.Tensor[[*Bs, D, K]]
+) -> torch.Tensor[[*Bs, D, K]]:
     out = torch.linalg.solve(a, b)
     torch.ops.aten._assert_async.msg(
         torch.isfinite(out).all(),
@@ -204,7 +210,7 @@ class StaticTracker(torch.nn.Module):
 
         """
         t = self.track_capacity
-        state = {
+        state: dict[str, torch.Tensor] = {
             "count": torch.zeros((), dtype=torch.int64, device=device),
             "next_id": torch.ones((), dtype=torch.int64, device=device),
         }

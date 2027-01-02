@@ -133,7 +133,7 @@ def main(argv: list[str] | None = None) -> None:
     runner = BenchmarkRunner(
         device=device, cost_threshold=cfg.cost_threshold, min_score=cfg.min_score
     )
-    metadata = {
+    metadata: dict[str, object] = {
         "dataset": cfg.dataset,
         "device": str(device),
         "models": {k: MODEL_REGISTRY[k] for k in cfg.model_keys},

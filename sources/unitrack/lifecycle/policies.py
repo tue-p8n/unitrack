@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+from typing import TYPE_CHECKING
 
 import torch
 
@@ -10,10 +11,15 @@ from unitrack.data import FrameContext, MatchOutcome, Tracklets
 
 from .status import TrackletStatus
 
+if TYPE_CHECKING:
+    from shape_extensions import Int, IntVar
+
 __all__ = ["NoLifecycle", "StandardLifecycle", "standard_transitions"]
 
 
-def _matched_mask(n: int, match: MatchOutcome, device: torch.device) -> torch.Tensor:
+def _matched_mask[N: IntVar](
+    n: Int[N], match: MatchOutcome, device: torch.device
+) -> torch.Tensor[[N]]:
     """``(n,)`` bool mask: True where the tracklet appears in matched_pairs."""
     out = torch.zeros(n, dtype=torch.bool, device=device)
     if match.matched_pairs.shape[0] > 0:
@@ -21,20 +27,26 @@ def _matched_mask(n: int, match: MatchOutcome, device: torch.device) -> torch.Te
     return out
 
 
-def standard_transitions(  # noqa: PLR0913
+def standard_transitions[N: IntVar](  # noqa: PLR0913
     *,
-    status: torch.Tensor,
-    hits: torch.Tensor,
-    time_since_update: torch.Tensor,
-    age: torch.Tensor,
-    frame_last_seen: torch.Tensor,
-    matched: torch.Tensor,
+    status: torch.Tensor[[N]],
+    hits: torch.Tensor[[N]],
+    time_since_update: torch.Tensor[[N]],
+    age: torch.Tensor[[N]],
+    frame_last_seen: torch.Tensor[[N]],
+    matched: torch.Tensor[[N]],
     frame_idx: torch.Tensor,
     min_hits: int,
     max_age: int,
     grace_period: int = 0,
     allow_reid: int = 0,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+) -> tuple[
+    torch.Tensor[[N]],
+    torch.Tensor[[N]],
+    torch.Tensor[[N]],
+    torch.Tensor[[N]],
+    torch.Tensor[[N]],
+]:
     """
     Apply the :class:`StandardLifecycle` transitions to tracklet columns.
 
@@ -223,4 +235,4 @@ class StandardLifecycle:
             grace_period=self.grace_period,
             allow_reid=self.allow_reid,
         )
-        return updated[~removed]
+        return updated[~removed]  # pyrefly: ignore[bad-return]
