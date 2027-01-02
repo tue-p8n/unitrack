@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2027-01-02
+
+### Added
+
+- Static PyTorch and NumPy shaped tensor annotations checked by `pyrefly`
+  (`pyrefly-torch-stubs` and `pyrefly-numpy-stubs`) across assignment solvers,
+  cost functions, Kalman states, data records, lifecycle transitions,
+  and the HOTA benchmark harness,
+  along with static and runtime shape verification tests.
+
+### Changed
+
+- Widened the supported Python version bound from `>=3.13, <3.14` to `>=3.12`
+  and added Python 3.12 to the QA test matrix.
+- Switched the static type checker from `pyright` to `pyrefly`.
+
 ## [2.0.2] - 2026-12-13
 
 ### Added
